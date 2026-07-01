@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "Job": {
+      "title": "Job",
+      "description": "Job Requisition listing",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "department": { "type": "string" },
+        "location": { "type": "string" },
+        "type": { "type": "string" },
+        "salary": { "type": "string" },
+        "description": { "type": "string" },
+        "responsibilities": { "type": "array" },
+        "requirements": { "type": "array" },
+        "match": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "department", "location", "type", "salary", "description"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "Job application submitted by candidate",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "location": { "type": "string" },
+        "resumeName": { "type": "string" },
+        "linkedinUrl": { "type": "string" },
+        "githubUrl": { "type": "string" },
+        "experience": { "type": "string" },
+        "skills": { "type": "array" },
+        "salaryExpectation": { "type": "string" },
+        "answers": { "type": "array" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "firstName", "lastName", "email"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile with role-based access control",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["candidate", "admin", "hr", "ceo"] },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "profileImage": { "type": "string" },
+        "lastLogin": { "type": "string", "format": "date-time" },
+        "permissions": { "type": "array" }
+      },
+      "required": ["uid", "name", "email", "role", "status"]
+    }
+  },
+  "firestore": {
+    "/jobs/{jobId}": {
+      "schema": "Job",
+      "description": "Store all available careers and job listings"
+    },
+    "/applications/{applicationId}": {
+      "schema": "Application",
+      "description": "Store candidate applications"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Store system user accounts and roles"
+    }
+  }
+}
