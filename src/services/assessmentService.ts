@@ -170,6 +170,22 @@ export const assessmentService = {
 
     if (appUpdateErr) {
       console.warn("Workflow automation warning: Could not auto-progress application after grading.", appUpdateErr.message);
+    } else if (passed && submission.application_id) {
+      try {
+        const { data: existingIv } = await supabase.from("interviews").select("id").eq("application_id", submission.application_id).eq("status", "Scheduled").maybeSingle();
+        if (!existingIv) {
+          const ivId = "iv-" + Date.now();
+          await supabase.from("interviews").insert({
+            application_id: submission.application_id,
+            type: "AI",
+            status: "Scheduled",
+            scheduled_at: new Date(Date.now() + 3600000 * 24).toISOString(),
+            meeting_link: "/interview/" + ivId
+          });
+        }
+      } catch (scheduleErr) {
+        console.warn("Failed to auto-schedule interview in Supabase:", scheduleErr);
+      }
     }
 
     // Trigger Audit Log

@@ -211,6 +211,7 @@ export function useAIInterview(onComplete: (evaluation: any) => void) {
       console.error("EARLY RETURN in sendTextAnswer: Orchestrator error thrown:", err);
       toast.warning("AI service had a hiccup. Please try again.");
       speakText("I had a brief interruption. Could you please repeat that?");
+      setStatus("idle");
     }
   };
 
@@ -233,6 +234,7 @@ export function useAIInterview(onComplete: (evaluation: any) => void) {
     } catch (err: any) {
       console.error("EARLY RETURN in processAudio: Audio processing error thrown:", err);
       speakText("I had a brief interruption. Could you please repeat that?");
+      setStatus("idle");
     }
   };
 

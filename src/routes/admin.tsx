@@ -13,7 +13,7 @@ import {
   FileCheck, BarChart3, TrendingUp, Bell, Mail, Settings, LogOut, ChevronRight,
   Search, Plus, Download, Menu, X, Sparkles, ChevronDown, MoreHorizontal,
   Hourglass, Edit3, CalendarClock, Send, UserCheck, UserX, Code, ShoppingBag,
-  Palette, Cloud, ArrowRight, ShieldAlert, Lock, User, CheckCircle2, ArrowLeft
+  Palette, Cloud, ArrowRight, ShieldAlert, Lock, User, CheckCircle2, ArrowLeft, AlertCircle
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({

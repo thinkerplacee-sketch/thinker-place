@@ -38,8 +38,15 @@ const getSessionKey = () => {
   if (typeof window !== 'undefined') {
     if (window.location.pathname.startsWith('/admin')) {
       return "thinker_place_admin_active_session";
-    } else if (window.location.pathname.startsWith('/candidate')) {
+    }
+    if (window.location.pathname.startsWith('/candidate')) {
       return "thinker_place_candidate_active_session";
+    }
+    if (localStorage.getItem("thinker_place_candidate_active_session")) {
+      return "thinker_place_candidate_active_session";
+    }
+    if (localStorage.getItem("thinker_place_admin_active_session")) {
+      return "thinker_place_admin_active_session";
     }
   }
   return "thinker_place_active_session";
@@ -141,8 +148,8 @@ export const authService = {
     }
 
     const simulateGoogleLogin = async () => {
-      const simulatedEmail = role === "admin" ? "admin.google@thinkerplace.com" : "priya.sharma.google@gmail.com";
-      const simulatedName = role === "admin" ? "Google Admin" : "Priya Sharma";
+      const simulatedEmail = role === "admin" ? "admin.google@thinkerplace.com" : "vaishnavi.google@gmail.com";
+      const simulatedName = role === "admin" ? "Google Admin" : "Vaishnavi Dattatray Shinde";
 
       const usersRaw = localStorage.getItem("thinker_place_mock_users");
       const users = usersRaw ? JSON.parse(usersRaw) : [];

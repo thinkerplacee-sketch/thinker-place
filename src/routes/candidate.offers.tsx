@@ -175,7 +175,7 @@ function Offers() {
                 {pastOffers.map((o: any) => (
                   <div
                     key={o.id}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-xl border border-border p-4 hover:bg-muted/40 transition"
+                    className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-4 rounded-xl border border-border p-4 hover:bg-muted/40 transition"
                   >
                     <div className="h-11 w-11 rounded-xl bg-muted grid place-items-center shrink-0">
                       <Building2 className="h-5 w-5 text-muted-foreground" />
@@ -187,6 +187,9 @@ function Offers() {
                         <div className="text-[10px] text-muted-foreground mt-1">Signed as: <span className="font-mono font-bold text-foreground">{o.digital_signature}</span></div>
                       )}
                     </div>
+                    <Button variant="ghost" size="icon" onClick={() => setSelectedOfferForView(o)} className="text-muted-foreground hover:text-primary rounded-full" title="View Document">
+                      <Eye className="h-4 w-4" />
+                    </Button>
                     <StatusBadge status={o.status} />
                   </div>
                 ))}

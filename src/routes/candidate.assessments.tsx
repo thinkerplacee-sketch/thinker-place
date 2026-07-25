@@ -161,6 +161,7 @@ function Assessments() {
         })
         .catch((err) => {
           console.warn("Background AI Evaluation notice:", err);
+          toast.error("Evaluation failed: " + (err.message || JSON.stringify(err)));
           queryClient.invalidateQueries({ queryKey: ["candidateSubmissions"] });
         });
 
@@ -275,10 +276,22 @@ function Assessments() {
                       <div className="text-xs text-muted-foreground mt-1">💬 {sub.feedback}</div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className={`text-2xl font-black ${sub.passed ? "text-success" : "text-destructive"}`}>
-                        {sub.score}%
-                      </div>
-                      <div className="text-[10px] text-muted-foreground">Result: {sub.passed ? "PASSED" : "FAILED"}</div>
+                      {sub.status === "submitted" ? (
+                        <>
+                          <div className="text-sm font-bold text-muted-foreground mb-1">
+                            <Loader2 className="h-4 w-4 animate-spin inline-block mr-1" />
+                            Evaluating...
+                          </div>
+                          <div className="text-[10px] text-muted-foreground">Please wait</div>
+                        </>
+                      ) : (
+                        <>
+                          <div className={`text-2xl font-black ${sub.passed ? "text-success" : "text-destructive"}`}>
+                            {sub.score ?? 0}%
+                          </div>
+                          <div className="text-[10px] text-muted-foreground">Result: {sub.passed ? "PASSED" : "FAILED"}</div>
+                        </>
+                      )}
                     </div>
                   </div>
                 ))}

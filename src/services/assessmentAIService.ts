@@ -148,6 +148,42 @@ export const assessmentAIService = {
       
       localDB.saveTable("thinker_place_submissions", subs);
       
+      if (passed && sub.application_id) {
+        const apps = localDB.getTable("thinker_place_applications") || [];
+        const app = apps.find((a: any) => a.id === sub.application_id);
+        if (app) {
+          app.status = "Interview";
+          localDB.saveTable("thinker_place_applications", apps);
+
+          const interviews = localDB.getTable("thinker_place_interviews") || [];
+          const existingIv = interviews.find((i: any) => i.application_id === app.id && i.status === "Scheduled");
+          if (!existingIv) {
+            const jobs = localDB.getTable("thinker_place_jobs") || [];
+            const job = jobs.find((j: any) => j.id === app.job_id);
+            const ivId = "iv-" + Date.now();
+            interviews.push({
+              id: ivId,
+              application_id: app.id,
+              candidate_id: app.candidate_id || assessment.candidate_id || "candidate-user-id",
+              candidate_name: app.candidate_name || app.full_name || app.name || "Candidate",
+              candidateName: app.candidate_name || app.full_name || app.name || "Candidate",
+              job_id: app.job_id || job?.id || null,
+              job_title: job?.title || app.job_title || app.jobTitle || app.title || "Technical Position",
+              jobTitle: job?.title || app.job_title || app.jobTitle || app.title || "Technical Position",
+              department: job?.department || app.department || "Engineering",
+              experience_level: job?.experience_level || app.experience_level || "3-5 years",
+              type: "AI",
+              status: "Scheduled",
+              scheduled_at: new Date(Date.now() + 3600000 * 24).toISOString(),
+              meeting_link: "/interview/" + ivId,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            });
+            localDB.saveTable("thinker_place_interviews", interviews);
+          }
+        }
+      }
+      
       await notificationService.createNotification(assessment.candidate_id || "candidate-user-id", "Assessment Evaluated", `Your recent assessment for ${assessment.title} has been evaluated. You scored ${finalScorePercentage}%.`, "assessment_evaluated");
       return { score: finalScorePercentage, passed };
     }
@@ -209,8 +245,34 @@ export const assessmentAIService = {
       }).eq("id", submissionId);
       if (retryErr) throw new ApiError(retryErr.message);
     }
+
+    if (passed && subData.application_id) {
+      try {
+        await supabase.from("applications").update({ status: "Interview" }).eq("id", subData.application_id);
+        const { data: existingIv } = await supabase.from("interviews").select("id").eq("application_id", subData.application_id).eq("status", "Scheduled").maybeSingle();
+        if (!existingIv) {
+          const { data: appRecord } = await supabase.from("applications").select("*, jobs(*)").eq("id", subData.application_id).single();
+          if (appRecord) {
+            const ivId = "iv-" + Date.now();
+            await supabase.from("interviews").insert({
+              application_id: appRecord.id,
+              type: "AI",
+              status: "Scheduled",
+              scheduled_at: new Date(Date.now() + 3600000 * 24).toISOString(),
+              meeting_link: "/interview/" + ivId
+            });
+          }
+        }
+      } catch (scheduleErr) {
+        console.warn("Failed to auto-schedule AI interview in Supabase:", scheduleErr);
+      }
+    }
     
-    await auditService.logAction("AI Assessment Evaluated", { submissionId, finalScorePercentage, passed });
+    try {
+      await auditService.logAction("AI Assessment Evaluated", { submissionId, finalScorePercentage, passed });
+    } catch (auditErr) {
+      console.warn("Failed to insert audit log (expected for candidates due to RLS):", auditErr);
+    }
     
     // Fetch candidate ID for notification
     const { data: appData } = await supabase.from("applications").select("candidate_id").eq("id", subData.application_id).single();

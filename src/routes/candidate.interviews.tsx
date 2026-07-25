@@ -87,6 +87,41 @@ function Interviews() {
     }
   }, [interviews]);
 
+  const handleJoinMeeting = (iv: any) => {
+    let profileName = "Candidate";
+    try {
+      const profileStr = localStorage.getItem("thinker_place_candidate_active_session") || localStorage.getItem("thinker_place_active_session");
+      if (profileStr) {
+        const p = JSON.parse(profileStr);
+        if (p?.name || p?.full_name) profileName = p.name || p.full_name;
+      }
+    } catch (_) {}
+
+    if (profileName === "Candidate" || profileName === "System Admin") {
+      const appName = iv.applications?.candidate_name || iv.applications?.full_name || iv.applications?.name || iv.candidate_name || iv.candidateName;
+      if (appName) profileName = appName;
+    }
+
+    const jobTitle = iv.applications?.jobs?.title || iv.job_title || iv.jobTitle || "Technical Position";
+    const department = iv.applications?.jobs?.department || iv.department || "Engineering";
+    const requiredSkills = iv.applications?.jobs?.requirements || iv.requirements || "React, TypeScript, Problem Solving";
+    const experienceLevel = iv.applications?.jobs?.experience_level || iv.experience_level || "3-5 years";
+    const jobDescription = iv.applications?.jobs?.description || iv.job_description || "";
+
+    const contextPayload = {
+      roomId: iv.id,
+      jobTitle,
+      department,
+      experienceLevel,
+      requiredSkills: typeof requiredSkills === "string" ? requiredSkills.split(",").map((s: string) => s.trim()).filter(Boolean) : requiredSkills,
+      jobDescription,
+      candidateName: profileName,
+      type: iv.type || "Technical"
+    };
+
+    localStorage.setItem("thinker_place_active_interview_context", JSON.stringify(contextPayload));
+  };
+
   const upcoming = interviews.filter((iv: any) => iv.status === "Scheduled");
   const past = interviews.filter((iv: any) => iv.status === "Completed" || iv.status === "Cancelled");
 
@@ -144,9 +179,8 @@ function Interviews() {
                       <div className="mt-4 flex gap-2">
                         {iv.meeting_link ? (
                           <a
-                            href={iv.meeting_link.startsWith('/interview/') ? iv.meeting_link : `/interview/${iv.id || 'test'}`}
-                            target={iv.meeting_link.startsWith('/interview/') ? undefined : "_blank"}
-                            rel="noopener noreferrer"
+                            href={`/interview/${iv.id}`}
+                            onClick={() => handleJoinMeeting(iv)}
                             className="w-full"
                           >
                             <Button className="rounded-xl w-full gap-2">

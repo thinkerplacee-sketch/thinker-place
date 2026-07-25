@@ -391,6 +391,21 @@ function AdminInterviews() {
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 p-4 lg:p-6 pt-2 lg:pt-2">
               {interviews.map((iv) => {
                 const candidateName = getCandidateName(iv.application_id);
+                const handleJoin = () => {
+                  const jobTitle = iv.job_title || iv.jobTitle || "Technical Position";
+                  const department = iv.department || "Engineering";
+                  const requiredSkills = iv.requirements || "React, TypeScript, Problem Solving";
+                  const experienceLevel = iv.experience_level || "3-5 years";
+                  localStorage.setItem("thinker_place_active_interview_context", JSON.stringify({
+                    roomId: iv.id,
+                    jobTitle,
+                    department,
+                    experienceLevel,
+                    requiredSkills: typeof requiredSkills === "string" ? requiredSkills.split(",").map((s: string) => s.trim()).filter(Boolean) : requiredSkills,
+                    candidateName: candidateName || "Candidate",
+                    type: iv.type || "Technical"
+                  }));
+                };
 
                 return (
                   <div key={iv.id || Math.random()} className="bg-background border border-border rounded-2xl p-4 flex flex-col space-y-4 hover:shadow-md transition-shadow relative overflow-hidden group">
@@ -438,6 +453,7 @@ function AdminInterviews() {
                         {iv.meeting_link ? (
                           <a
                             href={iv.meeting_link.includes('meet.google.com') ? `/interview/${iv.id || 'test'}` : iv.meeting_link}
+                            onClick={handleJoin}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-primary font-semibold flex items-center gap-1 hover:underline truncate"

@@ -23,15 +23,15 @@ function InterviewRoom() {
   const [evaluationResult, setEvaluationResult] = React.useState<any>(null);
   const videoRef = React.useRef<HTMLVideoElement>(null);
 
-  // ─── Interview Context (auto-loaded from DB) ───
+  // ─── Interview Context (auto-loaded dynamically from DB) ───
   const [interviewContext, setInterviewContext] = React.useState<InterviewContext>({
-    jobTitle: "Online Sales & Marketing Manager",
-    department: "E-commerce & Digital",
-    experienceLevel: "8-12 years",
-    jobDescription: "Lead digital sales channels, D2C marketing, and institutional e-commerce strategies for Thinker Place STEM educational products.",
-    resumeText: "Online Sales & Marketing Manager with 10+ years of experience scaling e-commerce brands, optimizing performance marketing campaigns, and leading cross-functional digital sales teams.",
-    requiredSkills: ["Sales Strategy", "Digital Marketing", "E-commerce Operations", "Team Leadership", "Brand Management"],
-    candidateName: "Priya Sharma"
+    jobTitle: "",
+    department: "",
+    experienceLevel: "",
+    jobDescription: "",
+    resumeText: "",
+    requiredSkills: [],
+    candidateName: ""
   });
   const [contextLoaded, setContextLoaded] = React.useState(false);
   const [interviewType, setInterviewType] = React.useState<"HR" | "Technical" | "AI" | null>(null);
@@ -45,159 +45,145 @@ function InterviewRoom() {
       let ctx = { ...interviewContext };
       
       try {
-        // 1. Load logged-in session profile as baseline fallback
-        const profile = await authService.getCurrentSessionProfile();
-        let sessionFallbackName = profile?.name || "Candidate";
-
-        // 2. Load interview → application → job + resume + candidate profile
-        if (isPlaceholderMode()) {
-          const interviews = localDB.getTable("thinker_place_interviews") || [];
-          const match = interviews.find((iv: any) =>
-            iv.id === roomId || (iv.meeting_link && iv.meeting_link.includes(roomId))
-          );
-          if (match && match.type) {
-            setInterviewType(match.type);
+        // 0. PRIORITY 1: Read exact card context stored when user clicked 'Join Meeting'
+        let activeCardCtx: any = null;
+        if (typeof window !== "undefined") {
+          const storedCardStr = localStorage.getItem("thinker_place_active_interview_context");
+          if (storedCardStr) {
+            try {
+              const parsed = JSON.parse(storedCardStr);
+              if (parsed && (parsed.roomId === roomId || !roomId || roomId === "test")) {
+                activeCardCtx = parsed;
+              }
+            } catch (_) {}
           }
+        }
 
+        // 1. Try resolving profile from authService or local storage
+        let profile: any = await authService.getCurrentSessionProfile();
+        if (!profile && typeof window !== "undefined") {
+          const candidateSession = localStorage.getItem("thinker_place_candidate_active_session") || localStorage.getItem("thinker_place_active_session");
+          if (candidateSession) {
+            try { profile = JSON.parse(candidateSession); } catch (_) {}
+          }
+        }
+        
+        let sessionFallbackName = profile?.name || profile?.full_name || "Candidate";
+        ctx.candidateName = sessionFallbackName;
+
+        let interviewData: any = null;
+        let appData: any = null;
+        let jobData: any = null;
+
+        // 2. Cascade Step A: Check Local DB Tables
+        const interviews = localDB.getTable("thinker_place_interviews") || [];
+        interviewData = interviews.find((iv: any) =>
+          iv.id === roomId || (iv.meeting_link && iv.meeting_link.includes(roomId))
+        );
+        if (activeCardCtx && activeCardCtx.type) {
+          setInterviewType(activeCardCtx.type);
+        } else if (interviewData && interviewData.type) {
+          setInterviewType(interviewData.type);
+        }
+
+        const apps = localDB.getTable("thinker_place_applications") || [];
+        if (interviewData?.application_id) {
+          appData = apps.find((a: any) => a.id === interviewData.application_id);
+        }
+        if (!appData) {
+          appData = apps.find((a: any) => a.id === roomId);
+        }
+
+        const jobs = localDB.getTable("thinker_place_jobs") || [];
+        const targetJobId = interviewData?.job_id || appData?.job_id;
+        if (targetJobId) {
+          jobData = jobs.find((j: any) => j.id === targetJobId);
+        }
+        if (!jobData) {
+          jobData = jobs.find((j: any) => j.id === roomId || j.title?.toLowerCase().includes(roomId.toLowerCase()));
+        }
+
+        // 3. Cascade Step B: If Supabase is configured, query Supabase for missing records
+        if (!isPlaceholderMode()) {
+          try {
+            const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(roomId);
+            if (!interviewData && isUuid) {
+              const { data } = await supabase.from("interviews").select("*").eq("id", roomId).maybeSingle();
+              if (data) interviewData = data;
+            }
+            if (!interviewData) {
+              const { data } = await supabase.from("interviews").select("*").ilike("meeting_link", `%${roomId}%`).maybeSingle();
+              if (data) interviewData = data;
+            }
+
+            if (!appData && interviewData?.application_id) {
+              const { data } = await supabase.from("applications").select("*").eq("id", interviewData.application_id).maybeSingle();
+              if (data) appData = data;
+            }
+            if (!appData && isUuid) {
+              const { data } = await supabase.from("applications").select("*").eq("id", roomId).maybeSingle();
+              if (data) appData = data;
+            }
+
+            const sbJobId = interviewData?.job_id || appData?.job_id;
+            if (!jobData && sbJobId) {
+              const { data } = await supabase.from("jobs").select("*").eq("id", sbJobId).maybeSingle();
+              if (data) jobData = data;
+            }
+            if (!jobData && isUuid) {
+              const { data } = await supabase.from("jobs").select("*").eq("id", roomId).maybeSingle();
+              if (data) jobData = data;
+            }
+          } catch (sbErr) {
+            console.warn("Supabase context query warning:", sbErr);
+          }
+        }
+
+        // Fallback ONLY if no specific interview or application was matched by roomId
+        if (!appData && profile?.id) {
           const apps = localDB.getTable("thinker_place_applications") || [];
-          let app = apps.find((a: any) => a.id === match?.application_id || a.id === roomId);
-
-          // If no app found by ID, try finding an application for this candidate or fallback to first application
-          if (!app && match?.candidate_id) {
-            app = apps.find((a: any) => a.candidate_id === match.candidate_id);
-          }
-          if (!app && apps.length > 0) {
-            app = apps.find((a: any) => a.job_id === roomId || a.job_id === match?.job_id) || apps[0];
-          }
-
-          const mockUsers = localDB.getTable("thinker_place_mock_users") || [];
-          const profiles = localDB.getTable("thinker_place_profiles") || [];
-          let targetProfile: any = null;
-
-          if (app) {
-            targetProfile = profiles.find((p: any) => p.id === app.candidate_id || p.email === app.email)
-                         || mockUsers.find((u: any) => u.id === app.candidate_id || u.email === app.email);
-          }
-          if (!targetProfile && match?.candidate_id) {
-            targetProfile = profiles.find((p: any) => p.id === match.candidate_id)
-                         || mockUsers.find((u: any) => u.id === match.candidate_id);
-          }
-          if (!targetProfile) {
-            targetProfile = profiles.find((p: any) => p.id === roomId || p.email === roomId)
-                         || mockUsers.find((u: any) => u.id === roomId || u.email === roomId);
-          }
-
+          appData = apps.find((a: any) => a.candidate_id === profile.id);
+        }
+        if (!jobData && appData?.job_id) {
           const jobs = localDB.getTable("thinker_place_jobs") || [];
-          let job = null;
-          if (app) {
-            job = jobs.find((j: any) => j.id === app.job_id);
-          }
-          if (!job && match) {
-            job = jobs.find((j: any) => j.id === match.job_id || j.title === match.job_title || j.title === match.jobTitle);
-          }
-          if (!job) {
-            job = jobs.find((j: any) => j.id === roomId || j.title?.toLowerCase().includes(roomId.toLowerCase())) || jobs[0];
-          }
+          jobData = jobs.find((j: any) => j.id === appData.job_id);
+        }
 
-          if (job) {
-            ctx.jobTitle = job.title || match?.job_title || ctx.jobTitle;
-            ctx.department = job.department || match?.department || ctx.department;
-            ctx.experienceLevel = job.experience_level || match?.experience_level || ctx.experienceLevel;
-            ctx.jobDescription = job.description || ctx.jobDescription;
-            ctx.requiredSkills = job.requirements
-              ? job.requirements.split(",").map((s: string) => s.trim()).filter(Boolean)
-              : ctx.requiredSkills;
-          }
+        // 4. Resolve final metadata values from highest priority match (active card context wins!)
+        let resolvedTitle = activeCardCtx?.jobTitle || jobData?.title || interviewData?.job_title || interviewData?.jobTitle || appData?.job_title || appData?.jobTitle || appData?.title;
+        let resolvedDept = activeCardCtx?.department || jobData?.department || interviewData?.department || appData?.department;
+        let resolvedReqs = activeCardCtx?.requiredSkills || jobData?.requirements || interviewData?.requirements || appData?.requirements;
+        let resolvedCandidateName = activeCardCtx?.candidateName || interviewData?.candidate_name || interviewData?.candidateName || appData?.candidate_name || appData?.full_name || appData?.name || profile?.name || sessionFallbackName;
 
-          // Load resume text first to allow cross-checking candidate identity
-          if (app && app.resume_text) {
-            ctx.resumeText = app.resume_text;
-          } else if (app) {
-            const resumes = localDB.getTable("thinker_place_resumes") || [];
-            const resume = resumes.find((r: any) => r.application_id === app.id || r.profile_id === app.candidate_id);
-            if (resume) ctx.resumeText = resume.extracted_text || resume.raw_text || "";
-
-            // Also check AI analysis
-            const analyses = localDB.getTable("thinker_place_resume_ai_analyses") || [];
-            const analysis = analyses.find((a: any) => a.application_id === app.id);
-            if (analysis?.summary) ctx.resumeText = ctx.resumeText || analysis.summary;
+        if (!resolvedTitle) {
+          const firstJob = (localDB.getTable("thinker_place_jobs") || [])[0];
+          if (firstJob) {
+            resolvedTitle = firstJob.title;
+            resolvedDept = firstJob.department;
+            resolvedReqs = firstJob.requirements;
           }
+        }
 
-          // Cross-check candidate name with application, interview record, and resume section
-          const applicantName = match?.candidate_name || match?.candidateName || app?.candidate_name || app?.full_name || app?.name || targetProfile?.name || targetProfile?.full_name;
-          if (match?.id === "iv-priya-test" || app?.id === "app-priya-1" || roomId === "iv-priya-test" || (ctx.resumeText?.includes("Priya Sharma") && !app?.candidate_name)) {
-            ctx.candidateName = "Priya Sharma";
-          } else if (match?.id === "iv-rahul-test" || app?.id === "app-rahul-1" || roomId === "iv-rahul-test" || (ctx.resumeText?.includes("Rahul Verma") && !app?.candidate_name)) {
-            ctx.candidateName = "Rahul Verma";
-          } else if (match?.id === "iv-ananya-test" || app?.id === "app-ananya-1" || roomId === "iv-ananya-test" || (ctx.resumeText?.includes("Ananya Desai") && !app?.candidate_name)) {
-            ctx.candidateName = "Ananya Desai";
-          } else if (applicantName && applicantName !== "System Admin" && applicantName !== "Candidate") {
-            ctx.candidateName = applicantName;
-          } else {
-            ctx.candidateName = "Candidate";
-          }
-        } else {
-          // Supabase mode
-          let interviewData: any = null;
-          const { data: directMatch } = await supabase
-            .from("interviews")
-            .select("*")
-            .eq("id", roomId)
-            .maybeSingle();
+        if (resolvedTitle) ctx.jobTitle = resolvedTitle;
+        if (resolvedDept) ctx.department = resolvedDept;
+        if (activeCardCtx?.experienceLevel || jobData?.experience_level || interviewData?.experience_level) ctx.experienceLevel = activeCardCtx?.experienceLevel || jobData?.experience_level || interviewData?.experience_level;
+        if (activeCardCtx?.jobDescription || jobData?.description || appData?.job_description) ctx.jobDescription = activeCardCtx?.jobDescription || jobData?.description || appData?.job_description || "";
+        if (resolvedReqs) {
+          ctx.requiredSkills = typeof resolvedReqs === "string"
+            ? resolvedReqs.split(",").map((s: string) => s.trim()).filter(Boolean)
+            : resolvedReqs;
+        }
+        if (resolvedCandidateName && resolvedCandidateName !== "System Admin") {
+          ctx.candidateName = resolvedCandidateName;
+        }
 
-          if (directMatch) {
-            interviewData = directMatch;
-          } else {
-            const { data: linkMatch } = await supabase
-              .from("interviews")
-              .select("*")
-              .ilike("meeting_link", `%${roomId}%`)
-              .maybeSingle();
-            if (linkMatch) interviewData = linkMatch;
-          }
-
-          if (interviewData) {
-            if (interviewData.type) setInterviewType(interviewData.type);
-            let appData: any = null;
-            if (interviewData.application_id) {
-              const { data: appRes } = await supabase.from("applications").select("*").eq("id", interviewData.application_id).maybeSingle();
-              appData = appRes;
-            }
-            if (appData?.job_id) {
-              const { data: job } = await supabase.from("jobs").select("*").eq("id", appData.job_id).maybeSingle();
-              if (job) {
-                ctx.jobTitle = job.title || ctx.jobTitle;
-                ctx.department = job.department || ctx.department;
-                ctx.experienceLevel = job.experience_level || ctx.experienceLevel;
-                ctx.jobDescription = job.description || "";
-                ctx.requiredSkills = job.requirements
-                  ? job.requirements.split(",").map((s: string) => s.trim()).filter(Boolean)
-                  : [];
-              }
-            }
-            if (appData) {
-              if (appData.resume_text) ctx.resumeText = appData.resume_text;
-              let prof: any = null;
-              if (appData.candidate_id) {
-                const { data: pRes } = await supabase.from("profiles").select("*").eq("id", appData.candidate_id).maybeSingle();
-                prof = pRes;
-              }
-              const applicantName = interviewData.candidate_name || interviewData.candidateName || appData.candidate_name || appData.full_name || appData.name || prof?.name || prof?.full_name;
-              if (interviewData.id === "iv-priya-test" || appData.id === "app-priya-1" || roomId === "iv-priya-test") {
-                ctx.candidateName = "Priya Sharma";
-              } else if (interviewData.id === "iv-rahul-test" || appData.id === "app-rahul-1" || roomId === "iv-rahul-test") {
-                ctx.candidateName = "Rahul Verma";
-              } else if (interviewData.id === "iv-ananya-test" || appData.id === "app-ananya-1" || roomId === "iv-ananya-test") {
-                ctx.candidateName = "Ananya Desai";
-              } else if (applicantName && applicantName !== "System Admin" && applicantName !== "Candidate") {
-                ctx.candidateName = applicantName;
-              } else {
-                ctx.candidateName = "Candidate";
-              }
-            }
-          } else {
-            ctx.candidateName = "Candidate";
-          }
+        // Load resume text
+        if (appData && appData.resume_text) {
+          ctx.resumeText = appData.resume_text;
+        } else if (appData) {
+          const resumes = localDB.getTable("thinker_place_resumes") || [];
+          const resume = resumes.find((r: any) => r.application_id === appData.id || r.profile_id === appData.candidate_id);
+          if (resume) ctx.resumeText = resume.extracted_text || resume.raw_text || "";
         }
       } catch (err) {
         console.warn("Could not load full interview context:", err);
@@ -223,10 +209,13 @@ function InterviewRoom() {
         );
         if (match) interviewId = match.id;
       } else {
-        const { data: directMatch } = await supabase.from("interviews").select("id").eq("id", roomId).maybeSingle();
-        if (directMatch) {
-          interviewId = directMatch.id;
-        } else {
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(roomId);
+        if (isUuid) {
+          const { data: directMatch } = await supabase.from("interviews").select("id").eq("id", roomId).maybeSingle();
+          if (directMatch) interviewId = directMatch.id;
+        }
+        
+        if (!interviewId) {
           const { data: linkMatch } = await supabase.from("interviews").select("id").ilike("meeting_link", `%${roomId}%`).maybeSingle();
           if (linkMatch) interviewId = linkMatch.id;
         }
@@ -398,22 +387,30 @@ function InterviewRoom() {
           {/* Right: Join Panel */}
           <div className="w-full md:w-[35%] flex flex-col items-center md:items-start text-center md:text-left space-y-6">
             <h1 className="text-3xl font-bold tracking-tight text-white/90">Hardware Check Complete</h1>
-            <div className="space-y-1 bg-white/5 border border-white/10 rounded-2xl p-4 w-full">
-              <p className="text-white/60 text-xs font-semibold uppercase tracking-wider">Interviewing For</p>
-              <p className="text-white text-lg font-bold">{interviewContext.jobTitle}</p>
-              <p className="text-xs text-white/60 mt-1">Department: <span className="text-white font-semibold">{interviewContext.department}</span></p>
-              <p className="text-xs text-white/60 mt-1">Candidate: <span className="text-white font-semibold">{interviewContext.candidateName}</span></p>
-              {interviewContext.requiredSkills.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {interviewContext.requiredSkills.slice(0, 6).map((skill, i) => (
-                    <Badge key={i} className="bg-primary/20 text-primary border-primary/30 text-[10px] px-2 py-0.5">{skill}</Badge>
-                  ))}
-                  {interviewContext.requiredSkills.length > 6 && (
-                    <Badge className="bg-white/10 text-white/60 border-white/10 text-[10px] px-2 py-0.5">+{interviewContext.requiredSkills.length - 6} more</Badge>
-                  )}
-                </div>
-              )}
-            </div>
+            {!contextLoaded ? (
+              <div className="space-y-3 bg-white/5 border border-white/10 rounded-2xl p-4 w-full animate-pulse">
+                <div className="h-3 w-24 bg-white/20 rounded" />
+                <div className="h-6 w-48 bg-white/30 rounded" />
+                <div className="h-3 w-32 bg-white/20 rounded" />
+              </div>
+            ) : (
+              <div className="space-y-1 bg-white/5 border border-white/10 rounded-2xl p-4 w-full">
+                <p className="text-white/60 text-xs font-semibold uppercase tracking-wider">Interviewing For</p>
+                <p className="text-white text-lg font-bold">{interviewContext.jobTitle || "Technical Position"}</p>
+                {interviewContext.department && <p className="text-xs text-white/60 mt-1">Department: <span className="text-white font-semibold">{interviewContext.department}</span></p>}
+                {interviewContext.candidateName && <p className="text-xs text-white/60 mt-1">Candidate: <span className="text-white font-semibold">{interviewContext.candidateName}</span></p>}
+                {interviewContext.requiredSkills.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {interviewContext.requiredSkills.slice(0, 6).map((skill, i) => (
+                      <Badge key={i} className="bg-primary/20 text-primary border-primary/30 text-[10px] px-2 py-0.5">{skill}</Badge>
+                    ))}
+                    {interviewContext.requiredSkills.length > 6 && (
+                      <Badge className="bg-white/10 text-white/60 border-white/10 text-[10px] px-2 py-0.5">+{interviewContext.requiredSkills.length - 6} more</Badge>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
             <div className="flex flex-col gap-3 w-full max-w-sm mt-4">
               <Button
                 className="w-full rounded-2xl h-13 text-base font-semibold bg-[#8ab4f8] text-[#202124] hover:bg-[#aecbfa] transition-all shadow-lg"

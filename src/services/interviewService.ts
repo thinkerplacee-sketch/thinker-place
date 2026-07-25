@@ -58,7 +58,18 @@ export const interviewService = {
                      || mockUsers.find((u: any) => u.id === app.candidate_id || u.email === app.email);
       }
       const candidateName = targetProfile?.name || targetProfile?.full_name || app?.candidate_name || app?.full_name || app?.name || (interview as any).candidate_name || "Candidate";
-      const job = jobs.find((j: any) => j.id === app?.job_id || j.id === (interview as any).job_id) || jobs[0];
+      
+      let job = null;
+      if (app?.job_id) {
+        job = jobs.find((j: any) => j.id === app.job_id);
+      }
+      if (!job && (interview as any).job_id) {
+        job = jobs.find((j: any) => j.id === (interview as any).job_id);
+      }
+
+      const resolvedTitle = job?.title || app?.job_title || app?.jobTitle || app?.title || (interview as any).job_title || (interview as any).jobTitle || "Software Engineer";
+      const resolvedDept = job?.department || app?.department || (interview as any).department || "Engineering";
+      const resolvedExp = job?.experience_level || app?.experience_level || (interview as any).experience_level || "3-5 years";
 
       const newInterview = {
         ...interview,
@@ -67,11 +78,11 @@ export const interviewService = {
         candidate_name: candidateName,
         candidateName: candidateName,
         candidate_id: app?.candidate_id || targetProfile?.id || null,
-        job_id: job?.id || app?.job_id || "online-sales-marketing-manager",
-        job_title: job?.title || "Online Sales & Marketing Manager",
-        jobTitle: job?.title || "Online Sales & Marketing Manager",
-        department: job?.department || "E-commerce & Digital",
-        experience_level: job?.experience_level || "8-12 years",
+        job_id: job?.id || app?.job_id || "a8b3d6c7-3b2d-4e5f-8a1b-9c2d3e4f5a6b",
+        job_title: resolvedTitle,
+        jobTitle: resolvedTitle,
+        department: resolvedDept,
+        experience_level: resolvedExp,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString()
       };

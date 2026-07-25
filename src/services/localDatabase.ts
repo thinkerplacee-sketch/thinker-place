@@ -65,6 +65,104 @@ if (typeof window !== "undefined") {
 // Seed Data definition
 const initialJobs = [
   {
+    id: "f3a8b1c2-1a2b-3c4d-5e6f-7a8b9c0d1e2f",
+    title: "Frontend Architect (React & Tailwind)",
+    department: "Engineering",
+    location: "Hyderabad, India",
+    type: "Full-time",
+    experience_level: "Lead (7-10 years)",
+    salary_range: "₹28,00,000 - ₹38,00,000",
+    description: "Architect next-generation frontend applications with TanStack Router, React Query, and Tailwind CSS for maximum responsiveness.",
+    requirements: "React, TanStack, TypeScript, Vite, Tailwind CSS, Web Performance, State Management",
+    status: "Published",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "a8b3d6c7-3b2d-4e5f-8a1b-9c2d3e4f5a6b",
+    title: "Senior Full Stack Engineer",
+    department: "Engineering",
+    location: "Bangalore, India",
+    type: "Full-time",
+    experience_level: "Senior (5-8 years)",
+    salary_range: "₹22,00,000 - ₹32,00,000",
+    description: "Lead the development of core web applications using React 19, TypeScript, and Node.js. Build high-performance scalable microservices.",
+    requirements: "React, TypeScript, Node.js, PostgreSQL, Docker, AWS, GraphQL, Git",
+    status: "Published",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "b9c4e7d8-4c3e-4f6e-9b2c-0d3e4f5a6b7c",
+    title: "Lead Product Manager - AI & HR Tech",
+    department: "Product",
+    location: "Remote (India)",
+    type: "Full-time",
+    experience_level: "Senior (6-9 years)",
+    salary_range: "₹25,00,000 - ₹35,00,000",
+    description: "Drive the roadmap for our AI-powered recruitment intelligence engine. Work closely with AI researchers and engineering squads.",
+    requirements: "AI/ML Product Strategy, Jira, Agile/Scrum, User Discovery, B2B SaaS, Data Analytics",
+    status: "Published",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "c0d5f8e9-5d4f-4e7f-0c3d-1e4f5a6b7c8d",
+    title: "Principal UI/UX Designer",
+    department: "Design",
+    location: "Mumbai, India",
+    type: "Full-time",
+    experience_level: "Senior (5-7 years)",
+    salary_range: "₹18,00,000 - ₹26,00,000",
+    description: "Own the end-to-end design system and user experience for our enterprise candidate portal and recruiter analytics dashboards.",
+    requirements: "Figma, Design Systems, Prototyping, User Research, Micro-interactions, Accessibility",
+    status: "Published",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "d1e6e9fa-6e5e-4f8e-1d4e-2f5a6b7c8d9e",
+    title: "Senior Data Scientist (LLM & NLP)",
+    department: "AI & Data Science",
+    location: "Bangalore, India",
+    type: "Full-time",
+    experience_level: "Senior (4-7 years)",
+    salary_range: "₹24,00,000 - ₹36,00,000",
+    description: "Develop and fine-tune large language models for automated resume parsing, candidate scoring, and interview transcript analysis.",
+    requirements: "Python, PyTorch, LangChain, OpenAI API, NLP, HuggingFace, Vector Databases",
+    status: "Published",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "e2f7f0fb-7f6e-4e9f-2e5f-3f6a7b8c9d0e",
+    title: "Principal DevOps & Cloud Architect",
+    department: "Engineering",
+    location: "Remote (India)",
+    type: "Full-time",
+    experience_level: "Lead (8+ years)",
+    salary_range: "₹30,00,000 - ₹45,00,000",
+    description: "Design zero-downtime CI/CD deployment pipelines, manage Kubernetes clusters on AWS/GCP, and ensure SOC2 compliance.",
+    requirements: "AWS, Kubernetes, Terraform, Docker, GitHub Actions, Prometheus, Linux Administration",
+    status: "Published",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: "0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+    title: "Backend Systems Engineer (Golang & Rust)",
+    department: "Engineering",
+    location: "Bangalore, India",
+    type: "Full-time",
+    experience_level: "Mid-Senior (3-6 years)",
+    salary_range: "₹18,00,000 - ₹28,00,000",
+    description: "Build high-throughput, low-latency background processing engines for asynchronous video interview transcoding and real-time alerts.",
+    requirements: "Golang, Rust, gRPC, Kafka, Redis, PostgreSQL, Distributed Systems",
+    status: "Published",
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
     id: "3d-model-video-designer",
     title: "3D Model & Video Designer",
     department: "Design",
@@ -72,8 +170,8 @@ const initialJobs = [
     type: "Full-time",
     experience_level: "5-8 years",
     salary_range: null,
-    description: "We are seeking a talented and detail-oriented 3D Model & Video Designer to create high-quality 3D models and engaging video content using tools like Blender and Illustrator. The ideal candidate will have strong technical skills, creativity, and a passion for storytelling through visuals. Key Responsibilities include designing and developing high-quality 3D models, creating engaging animations and video content, working with Blender, Illustrator, and other design tools, collaborating with the marketing team, optimizing 3D assets, staying up to date with industry trends, managing project timelines, and delivering visual assets on time.",
-    requirements: "Blender, Illustrator, Animation, Design, Multimedia, 3D modeling, video production, lighting, texturing, rendering, motion graphics, visual storytelling, artistic skills, attention to detail, team work, EdTech, STEM learning",
+    description: "We are seeking a talented and detail-oriented 3D Model & Video Designer to create high-quality 3D models and engaging video content using tools like Blender and Illustrator.",
+    requirements: "Blender, Illustrator, Animation, Design, Multimedia, 3D modeling, video production, visual storytelling",
     status: "Published",
     created_at: new Date(Date.now() - 3600000 * 24 * 5).toISOString(),
     updated_at: new Date(Date.now() - 3600000 * 24 * 5).toISOString(),
@@ -86,8 +184,8 @@ const initialJobs = [
     type: "Full-time",
     experience_level: "5-10 years",
     salary_range: null,
-    description: "We are seeking a highly skilled and creative Digital Marketing Manager to develop, implement, and manage marketing campaigns that promote Thinkerplace’s products and brand. The ideal candidate will have a strong grasp of current digital marketing tools and strategies and be able to lead integrated digital marketing campaigns from concept to execution. Key Responsibilities include developing and executing result-oriented digital marketing strategies, managing SEO, SEM, PPC, social media, content marketing, and email marketing campaigns, overseeing and optimizing online advertising campaigns, analyzing digital marketing performance metrics, collaborating with creative teams, managing the company website, identifying trends and insights, developing influencer and affiliate marketing programs, driving customer engagement and retention, and working closely with the sales team.",
-    requirements: "SEO, Google Ads, Meta Ads, digital analytics, marketing automation tools, Google Analytics, CRM platforms, content creation, storytelling, analytical mindset, data interpretation, communication, project management, Bachelor’s/Master’s degree in Marketing, Business, or a related field",
+    description: "We are seeking a highly skilled and creative Digital Marketing Manager to develop, implement, and manage marketing campaigns.",
+    requirements: "SEO, Google Ads, Meta Ads, digital analytics, marketing automation tools, Google Analytics, CRM platforms",
     status: "Published",
     created_at: new Date(Date.now() - 3600000 * 24 * 4).toISOString(),
     updated_at: new Date(Date.now() - 3600000 * 24 * 4).toISOString(),
@@ -98,55 +196,27 @@ const initialJobs = [
     department: "E-commerce",
     location: "Mumbai, India",
     type: "Full-time",
-    experience_level: "Proven experience in an e-commerce or online retail role",
+    experience_level: "3-5 years",
     salary_range: null,
-    description: "As an E-commerce Executive at Thinkerplace, you will be an integral part of the E-commerce team, supporting the E-commerce Head in the execution of online sales strategies and operations. This role requires a detail-oriented individual with a passion for e-commerce, strong organizational skills, and the ability to contribute to the overall success of Thinkerplace in the online retail space. Key Responsibilities include online store operations, order fulfillment, customer support, promotional activities, sales analytics, inventory management, collaboration with external partners, and e-commerce trends and research.",
-    requirements: "Bachelor's degree in Business, Marketing, or a related field, e-commerce platforms and technologies, Microsoft Office, e-commerce management tools, detail-oriented, strong organizational and multitasking abilities, analytical mindset, collaborative team player, excellent communication and customer service skills",
+    description: "Supporting the E-commerce Head in the execution of online sales strategies and operations.",
+    requirements: "E-commerce platforms, Microsoft Office, detail-oriented, organizational skills, customer service",
     status: "Published",
     created_at: new Date(Date.now() - 3600000 * 24 * 3).toISOString(),
     updated_at: new Date(Date.now() - 3600000 * 24 * 3).toISOString(),
   },
   {
-    id: "e-commerce-lead",
-    title: "E-commerce Lead",
-    department: "Sales",
+    id: "online-sales-marketing-manager",
+    title: "Online Sales & Marketing Manager",
+    department: "E-commerce & Digital",
     location: "Mumbai, India",
     type: "Full-time",
-    experience_level: "5-10 years",
+    experience_level: "8-12 years",
     salary_range: null,
-    description: "As the E-commerce Lead for Thinkerplace, you will be responsible for developing and executing a comprehensive e-commerce strategy to drive online sales and enhance the overall digital presence of our toy products. This leadership role involves overseeing all aspects of the e-commerce business, including website management, online marketing, customer experience, and fulfillment. Key Responsibilities include developing and implementing a robust e-commerce strategy, account management, website management, product merchandising, customer experience, fulfillment and logistics, data analytics, cross-functional collaboration, and digital innovation.",
-    requirements: "E-commerce, Marketing, Business, MBA, Digital marketing tools, Analytics, Leadership, Team management, Communication, Interpersonal skills, Analytical mindset, Innovative thinking, Problem-solving, E-commerce platforms, Online consumer behavior",
+    description: "Lead digital sales channels, D2C marketing, and institutional e-commerce strategies.",
+    requirements: "Sales Strategy, Digital Marketing, E-commerce Operations, Team Leadership, Brand Management",
     status: "Published",
     created_at: new Date(Date.now() - 3600000 * 24 * 2).toISOString(),
     updated_at: new Date(Date.now() - 3600000 * 24 * 2).toISOString(),
-  },
-  {
-    id: "finance-lead",
-    title: "Finance Lead",
-    department: "Finance",
-    location: "Mumbai, India",
-    type: "Full-time",
-    experience_level: "5-10 years",
-    salary_range: null,
-    description: "As the Finance Lead at Thinkerplace, you will be responsible for overseeing the financial health of the company and ensuring sound financial management practices. This leadership role involves strategic financial planning, budgeting, forecasting, and maintaining compliance with regulatory requirements. The ideal candidate will have a strong background in finance, exceptional analytical skills, and the ability to provide strategic financial guidance to support the overall business objectives. Key Responsibilities include Financial Planning and Analysis, Financial Reporting, Budget Management, Cash Flow Management, Risk Management, Tax Planning and Compliance, Financial Strategy Development, Financial Systems and Processes, Audit Management, and Team Leadership.",
-    requirements: "Bachelor's degree in Finance, Accounting, CA, MBA, Financial regulations, Accounting principles, Tax laws, Analytical skills, Problem-solving skills, Communication skills, Interpersonal skills, Strategic thinking, Financial analysis, Financial modeling, Forecasting, Financial software, ERP systems, Leadership skills, Team management skills",
-    status: "Published",
-    created_at: new Date(Date.now() - 3600000 * 24 * 1).toISOString(),
-    updated_at: new Date(Date.now() - 3600000 * 24 * 1).toISOString(),
-  },
-  {
-    id: "general-trade-head",
-    title: "General Trade Head",
-    department: "Sales",
-    location: "Mumbai, India",
-    type: "Full-time",
-    experience_level: "Senior sales role experience, 8+ years",
-    salary_range: null,
-    description: "As the General Trade Head at Thinkerplace, you will play a pivotal role in driving sales and expanding the market presence of our toys within the general trade sector. This leadership position involves overseeing sales strategies, managing relationships with distributors and retailers, and ensuring the successful distribution of Thinkerplace products in the general trade market. The ideal candidate will have a proven track record in general trade sales, a deep understanding of the toy industry, and strong leadership skills. Key Responsibilities include developing and implementing effective sales strategies, managing relationships with distributors and retailers, identifying opportunities for market expansion, leading and mentoring the general trade sales team, negotiating terms and contracts, managing inventory, utilizing data analytics tools, fostering positive customer relationships, developing promotional activities, and staying informed about industry trends.",
-    requirements: "Bachelor's degree in Business, Marketing, or a related field, MBA, Proven experience in senior sales role, Strong understanding of the toy industry, Excellent negotiation, communication, and interpersonal skills, Leadership and team management skills, Analytical mindset, Innovative thinking, Problem-solving skills",
-    status: "Published",
-    created_at: new Date(Date.now() - 3600000 * 24 * 5).toISOString(),
-    updated_at: new Date(Date.now() - 3600000 * 24 * 5).toISOString(),
   },
   {
     id: "hr-head",
@@ -300,22 +370,8 @@ const initialProfiles = [
   },
   {
     id: "candidate-user-id",
-    name: "Priya Sharma",
-    email: "priya@example.com",
-    role: "candidate",
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: "candidate-rahul-id",
-    name: "Rahul Verma",
-    email: "rahul.verma@example.com",
-    role: "candidate",
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: "candidate-ananya-id",
-    name: "Ananya Desai",
-    email: "ananya.desai@example.com",
+    name: "Vaishnavi Dattatray Shinde",
+    email: "vaishnavids09@gmail.com",
     role: "candidate",
     created_at: new Date().toISOString(),
   }
@@ -325,38 +381,14 @@ const initialApplications: any[] = [
   {
     id: "app-priya-1",
     candidate_id: "candidate-user-id",
-    job_id: "online-sales-marketing-manager",
+    job_id: "f3a8b1c2-1a2b-3c4d-5e6f-7a8b9c0d1e2f",
     status: "Interview",
     applied_at: new Date(Date.now() - 3600000 * 48).toISOString(),
-    candidate_name: "Priya Sharma",
-    full_name: "Priya Sharma",
-    name: "Priya Sharma",
-    email: "priya@example.com",
-    resume_text: "Senior Digital Marketing and E-commerce Specialist with 9+ years of experience in SEO, Google Ads, Meta Ads, and GA4 analytics. Experienced in scaling EdTech and STEM learning online sales by 150% YoY through targeted growth strategies."
-  },
-  {
-    id: "app-rahul-1",
-    candidate_id: "candidate-rahul-id",
-    job_id: "mis-head",
-    status: "Interview",
-    applied_at: new Date(Date.now() - 3600000 * 36).toISOString(),
-    candidate_name: "Rahul Verma",
-    full_name: "Rahul Verma",
-    name: "Rahul Verma",
-    email: "rahul.verma@example.com",
-    resume_text: "MIS Head and Senior Data Systems Specialist with 8 years of experience building SQL databases, PowerBI/Tableau reporting dashboards, and automated business intelligence workflows for enterprise retail."
-  },
-  {
-    id: "app-ananya-1",
-    candidate_id: "candidate-ananya-id",
-    job_id: "operations-head",
-    status: "Interview",
-    applied_at: new Date(Date.now() - 3600000 * 24).toISOString(),
-    candidate_name: "Ananya Desai",
-    full_name: "Ananya Desai",
-    name: "Ananya Desai",
-    email: "ananya.desai@example.com",
-    resume_text: "Operations Head with 9 years of leadership experience in manufacturing, logistics, supply chain management, and inventory optimization. Proven track record of reducing operational overhead by 22%."
+    candidate_name: "Vaishnavi Dattatray Shinde",
+    full_name: "Vaishnavi Dattatray Shinde",
+    name: "Vaishnavi Dattatray Shinde",
+    email: "vaishnavids09@gmail.com",
+    resume_text: "Experienced Frontend Architect with 8+ years building enterprise React, TypeScript, Vite, and Tailwind CSS web applications."
   }
 ];
 
@@ -381,55 +413,19 @@ const initialInterviews: any[] = [
     id: "iv-priya-test",
     application_id: "app-priya-1",
     candidate_id: "candidate-user-id",
-    candidate_name: "Priya Sharma",
-    candidateName: "Priya Sharma",
-    job_id: "online-sales-marketing-manager",
-    job_title: "Online Sales & Marketing Manager",
-    jobTitle: "Online Sales & Marketing Manager",
-    department: "E-commerce & Digital",
-    experience_level: "8-12 years",
+    candidate_name: "Vaishnavi Dattatray Shinde",
+    candidateName: "Vaishnavi Dattatray Shinde",
+    job_id: "f3a8b1c2-1a2b-3c4d-5e6f-7a8b9c0d1e2f",
+    job_title: "Frontend Architect (React & Tailwind)",
+    jobTitle: "Frontend Architect (React & Tailwind)",
+    department: "Engineering",
+    experience_level: "Lead (7-10 years)",
     type: "Technical",
     status: "Scheduled",
     scheduled_at: new Date(Date.now() + 3600000 * 2).toISOString(),
     meeting_link: "/interview/iv-priya-test",
     created_at: new Date(Date.now() - 3600000 * 24).toISOString(),
     updated_at: new Date(Date.now() - 3600000 * 24).toISOString()
-  },
-  {
-    id: "iv-rahul-test",
-    application_id: "app-rahul-1",
-    candidate_id: "candidate-rahul-id",
-    candidate_name: "Rahul Verma",
-    candidateName: "Rahul Verma",
-    job_id: "mis-head",
-    job_title: "MIS Head",
-    jobTitle: "MIS Head",
-    department: "Information Technology",
-    experience_level: "6-10 years",
-    type: "Technical & Systems",
-    status: "Scheduled",
-    scheduled_at: new Date(Date.now() + 3600000 * 26).toISOString(),
-    meeting_link: "/interview/iv-rahul-test",
-    created_at: new Date(Date.now() - 3600000 * 20).toISOString(),
-    updated_at: new Date(Date.now() - 3600000 * 20).toISOString()
-  },
-  {
-    id: "iv-ananya-test",
-    application_id: "app-ananya-1",
-    candidate_id: "candidate-ananya-id",
-    candidate_name: "Ananya Desai",
-    candidateName: "Ananya Desai",
-    job_id: "operations-head",
-    job_title: "Operations Head",
-    jobTitle: "Operations Head",
-    department: "Operations",
-    experience_level: "8-12 years",
-    type: "Leadership & HR",
-    status: "Scheduled",
-    scheduled_at: new Date(Date.now() + 3600000 * 50).toISOString(),
-    meeting_link: "/interview/iv-ananya-test",
-    created_at: new Date(Date.now() - 3600000 * 12).toISOString(),
-    updated_at: new Date(Date.now() - 3600000 * 12).toISOString()
   }
 ];
 
@@ -456,16 +452,25 @@ class LocalStore {
     // Only initialize tables if window is defined (browser environment)
     if (typeof window !== "undefined") {
       // Self-healing: Reset local storage tables if old demo data is detected or missing candidates
+      // Self-healing session migration: Replace any outdated Priya Sharma sessions in localStorage
+      ["thinker_place_candidate_active_session", "thinker_place_active_session", "thinker_place_mock_users"].forEach(key => {
+        const item = localStorage.getItem(key);
+        if (item && item.includes("Priya Sharma")) {
+          const updated = item.replace(/Priya Sharma/g, "Vaishnavi Dattatray Shinde").replace(/priya@example.com/g, "vaishnavids09@gmail.com").replace(/priya\.sharma\.google@gmail\.com/g, "vaishnavids09@gmail.com");
+          localStorage.setItem(key, updated);
+        }
+      });
+
       const currentJobsInStorage = JSON.parse(localStorage.getItem("thinker_place_jobs") || "[]");
       const currentAppsInStorage = JSON.parse(localStorage.getItem("thinker_place_applications") || "[]");
       const currentInterviewsInStorage = JSON.parse(localStorage.getItem("thinker_place_interviews") || "[]");
       const hasDemoJob = currentJobsInStorage.some((j: any) => j.id === "full-stack-developer" || j.id === "ui-ux-designer" || j.id === "ml-engineer" || j.title?.includes("Software Engineer"));
-      const needsAppUpgrade = currentAppsInStorage.length === 0 || !currentAppsInStorage.some((a: any) => a.id === "app-priya-1" || a.candidate_name === "Priya Sharma");
+      const needsAppUpgrade = currentAppsInStorage.length === 0 || currentAppsInStorage.some((a: any) => a.candidate_name === "Priya Sharma" || a.job_id === "online-sales-marketing-manager");
       const hasInvalidJobsInApps = currentAppsInStorage.some((a: any) => !initialJobs.some(j => j.id === a.job_id));
-      const hasMissingJobInfoInInterviews = currentInterviewsInStorage.some((iv: any) => !iv.job_title && !iv.jobTitle && iv.id === "iv-priya-test");
+      const hasOldDemoPriya = currentInterviewsInStorage.some((iv: any) => iv.candidate_name === "Priya Sharma" || iv.job_title === "Online Sales & Marketing Manager" || iv.job_id === "online-sales-marketing-manager");
       
-      if (hasDemoJob || currentJobsInStorage.length === 0 || currentJobsInStorage.length !== initialJobs.length || needsAppUpgrade || hasInvalidJobsInApps || hasMissingJobInfoInInterviews) {
-        console.log("Resetting local database to apply updated Thinker Place jobs and diverse candidate applications.");
+      if (hasDemoJob || currentJobsInStorage.length === 0 || currentJobsInStorage.length !== initialJobs.length || needsAppUpgrade || hasInvalidJobsInApps || hasOldDemoPriya) {
+        console.log("Resetting local database to apply updated Thinker Place jobs and candidate applications.");
         localStorage.removeItem("thinker_place_jobs");
         localStorage.removeItem("thinker_place_profiles");
         localStorage.removeItem("thinker_place_applications");
