@@ -398,7 +398,6 @@ function InterviewRoom() {
                 <p className="text-white/60 text-xs font-semibold uppercase tracking-wider">Interviewing For</p>
                 <p className="text-white text-lg font-bold">{interviewContext.jobTitle || "Technical Position"}</p>
                 {interviewContext.department && <p className="text-xs text-white/60 mt-1">Department: <span className="text-white font-semibold">{interviewContext.department}</span></p>}
-                {interviewContext.candidateName && <p className="text-xs text-white/60 mt-1">Candidate: <span className="text-white font-semibold">{interviewContext.candidateName}</span></p>}
                 {interviewContext.requiredSkills.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {interviewContext.requiredSkills.slice(0, 6).map((skill, i) => (
