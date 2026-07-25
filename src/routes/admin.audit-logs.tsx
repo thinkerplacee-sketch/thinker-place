@@ -1,0 +1,131 @@
+import { createFileRoute } from "@tanstack/react-router";
+import * as React from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabaseClient";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  ShieldCheck, ShieldAlert, Clock, Terminal, Globe
+} from "lucide-react";
+
+export const Route = createFileRoute("/admin/audit-logs")({
+  component: AdminAuditLogs,
+});
+
+function AdminAuditLogs() {
+  const { data: logs = [], isLoading, error } = useQuery({
+    queryKey: ["auditLogs"],
+    queryFn: async () => {
+      const { data, error: dbErr } = await supabase
+        .from("audit_logs")
+        .select(`
+          *,
+          profiles:admin_id(name, email)
+        `)
+        .order("created_at", { ascending: false });
+      if (dbErr) throw dbErr;
+      return data || [];
+    },
+    refetchInterval: 5000,
+  });
+
+  return (
+    <main className="flex-1 p-4 md:p-8 space-y-6 w-full max-w-full overflow-y-auto overflow-x-hidden">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight flex items-center gap-2">
+          <ShieldCheck className="h-7 w-7 text-primary" /> System Audit Logs
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Review HR Administrator logins, candidate status changes, and template updates.
+        </p>
+      </div>
+
+      {/* Table Content */}
+      <div className="rounded-[2rem] border border-border shadow-soft bg-card overflow-hidden">
+        {isLoading ? (
+          <div className="p-8 text-center space-y-4">
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-primary mx-auto" />
+            <p className="text-xs text-muted-foreground">Loading system audit logs...</p>
+          </div>
+        ) : error ? (
+          <div className="p-8 text-center space-y-2 text-destructive">
+            <ShieldAlert className="h-8 w-8 mx-auto" />
+            <p className="text-sm font-semibold">Failed to fetch audit log trail.</p>
+          </div>
+        ) : logs.length === 0 ? (
+          <div className="p-16 text-center space-y-4">
+            <div className="mx-auto h-12 w-12 rounded-xl bg-muted grid place-items-center text-muted-foreground">
+              <Terminal className="h-6 w-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-semibold text-sm">Audit trail is currently empty</h3>
+              <p className="text-xs text-muted-foreground">Actions completed by recruiters will generate logs here.</p>
+            </div>
+          </div>
+        ) : (
+          <div className="overflow-x-auto w-full">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-border hover:bg-transparent">
+                  <TableHead className="w-[200px] font-bold">Timestamp</TableHead>
+                  <TableHead className="font-bold">Administrator</TableHead>
+                  <TableHead className="font-bold">Action Completed</TableHead>
+                  <TableHead className="font-bold">IP Address</TableHead>
+                  <TableHead className="font-bold">Target Module</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {logs.map((log: any) => (
+                  <TableRow key={log.id} className="border-b border-border hover:bg-muted/40 transition">
+                    <TableCell className="align-middle text-muted-foreground text-xs font-medium">
+                      <div className="flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                        {new Date(log.created_at).toLocaleString()}
+                      </div>
+                    </TableCell>
+                    <TableCell className="align-middle">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-foreground text-xs">
+                          {log.profiles?.name || "System Admin"}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground">
+                          {log.profiles?.email || "automated-trigger"}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="align-middle">
+                      <div className="text-xs text-foreground font-medium">{log.action}</div>
+                      {log.details && (
+                        <div className="text-[10px] text-muted-foreground max-w-md truncate" title={JSON.stringify(log.details)}>
+                          {typeof log.details === "object" ? JSON.stringify(log.details) : log.details}
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell className="align-middle">
+                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <Globe className="h-3 w-3" /> {log.ip_address || "127.0.0.1"}
+                      </div>
+                    </TableCell>
+                    <TableCell className="align-middle">
+                      <Badge variant="outline" className="rounded-full text-[9px] uppercase font-bold bg-muted/40">
+                        {log.entity_type || "SYSTEM"}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}
