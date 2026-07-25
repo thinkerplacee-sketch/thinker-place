@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { authService } from "@/services/authService";
@@ -8,6 +8,13 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { toast } from "sonner";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   LayoutDashboard, Briefcase, Users, FileText, ClipboardCheck, Video, Calendar,
   FileCheck, BarChart3, TrendingUp, Bell, Mail, Settings, LogOut, ChevronRight,
@@ -111,6 +118,7 @@ const interviews = [
 ];
 
 function AdminDashboard() {
+  const navigate = useNavigate();
   const [isLoggedIn, setIsLoggedIn] = React.useState(() => {
     if (typeof window !== "undefined") {
       return localStorage.getItem("admin_logged_in") === "true";
@@ -673,12 +681,33 @@ function AdminDashboard() {
               <kbd className="hidden md:inline-flex absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">Ctrl + K</kbd>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <Button className="rounded-xl gap-2"><Plus className="h-4 w-4"/> Create <ChevronDown className="h-4 w-4"/></Button>
-              <button className="relative grid h-10 w-10 place-items-center rounded-xl hover:bg-muted"><Bell className="h-[18px] w-[18px]"/>
-                <span className="absolute top-1 right-1 h-4 w-4 grid place-items-center rounded-full bg-destructive text-[9px] font-bold text-destructive-foreground">8</span>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button className="rounded-xl gap-2"><Plus className="h-4 w-4"/> Create <ChevronDown className="h-4 w-4"/></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-soft border-border">
+                  <DropdownMenuItem onClick={() => navigate({ to: "/admin/jobs" })} className="cursor-pointer gap-2 rounded-lg m-1">
+                    <Briefcase className="h-4 w-4 text-muted-foreground" /> New Job
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate({ to: "/admin/candidates" })} className="cursor-pointer gap-2 rounded-lg m-1">
+                    <Users className="h-4 w-4 text-muted-foreground" /> New Candidate
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate({ to: "/admin/interviews" })} className="cursor-pointer gap-2 rounded-lg m-1">
+                    <Video className="h-4 w-4 text-muted-foreground" /> Schedule Interview
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              
+              <Link to="/admin/notifications" className="relative grid h-10 w-10 place-items-center rounded-xl hover:bg-muted text-foreground transition">
+                <Bell className="h-[18px] w-[18px]"/>
+                <span className="absolute top-1.5 right-1.5 h-4 w-4 grid place-items-center rounded-full bg-destructive text-[9px] font-bold text-destructive-foreground">8</span>
+              </Link>
+              <Link to="/admin/calendar" className="hidden sm:grid h-10 w-10 place-items-center rounded-xl hover:bg-muted text-foreground transition">
+                <Calendar className="h-[18px] w-[18px]"/>
+              </Link>
+              <button onClick={() => toast.info("Email feature coming soon!")} className="hidden sm:grid h-10 w-10 place-items-center rounded-xl hover:bg-muted text-foreground transition">
+                <Mail className="h-[18px] w-[18px]"/>
               </button>
-              <button className="hidden sm:grid h-10 w-10 place-items-center rounded-xl hover:bg-muted"><Calendar className="h-[18px] w-[18px]"/></button>
-              <button className="hidden sm:grid h-10 w-10 place-items-center rounded-xl hover:bg-muted"><Mail className="h-[18px] w-[18px]"/></button>
               <Link to="/admin/profile" className="ml-1 flex items-center gap-2 rounded-xl border border-border px-3 py-2 hover:bg-muted transition cursor-pointer">
                 <div className="hidden sm:block text-xs">
                   <div className="font-semibold leading-tight">{currentUser.name}</div>
