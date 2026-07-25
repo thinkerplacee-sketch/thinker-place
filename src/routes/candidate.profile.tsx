@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Save, Upload, FileText, Linkedin, Globe, Plus, Edit2, GraduationCap, Briefcase, Trash2, Loader2, Sparkles } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { candidateProfileService } from "@/services/candidateProfileService";
@@ -32,7 +33,53 @@ function Profile() {
   const [saving, setSaving] = useState(false);
   const [uploadingResume, setUploadingResume] = useState(false);
 
+  // Modals state
+  const [expRole, setExpRole] = useState("");
+  const [expOrg, setExpOrg] = useState("");
+  const [expPeriod, setExpPeriod] = useState("");
+  const [expDialogOpen, setExpDialogOpen] = useState(false);
 
+  const [eduDegree, setEduDegree] = useState("");
+  const [eduInst, setEduInst] = useState("");
+  const [eduYear, setEduYear] = useState("");
+  const [eduDialogOpen, setEduDialogOpen] = useState(false);
+
+  const [newSkill, setNewSkill] = useState("");
+  const [newLang, setNewLang] = useState("");
+
+  const handleAddExperience = () => {
+    if (!profile || !expRole || !expOrg) return;
+    const history = [...(profile.experience_history || [])];
+    history.push({ role: expRole, org: expOrg, period: expPeriod });
+    updateField("experience_history", history);
+    setExpRole(""); setExpOrg(""); setExpPeriod("");
+    setExpDialogOpen(false);
+  };
+
+  const handleAddEducation = () => {
+    if (!profile || !eduDegree || !eduInst) return;
+    const history = [...(profile.education_history || [])];
+    history.push({ degree: eduDegree, institution: eduInst, year: eduYear });
+    updateField("education_history", history);
+    setEduDegree(""); setEduInst(""); setEduYear("");
+    setEduDialogOpen(false);
+  };
+
+  const handleAddSkill = () => {
+    if (!profile || !newSkill) return;
+    const skills = [...(profile.skills_list || [])];
+    if (!skills.includes(newSkill)) skills.push(newSkill);
+    updateField("skills_list", skills);
+    setNewSkill("");
+  };
+
+  const handleAddLanguage = () => {
+    if (!profile || !newLang) return;
+    const langs = [...(profile.languages_list || [])];
+    if (!langs.includes(newLang)) langs.push(newLang);
+    updateField("languages_list", langs);
+    setNewLang("");
+  };
   useEffect(() => {
     loadProfile();
   }, []);
@@ -234,7 +281,24 @@ function Profile() {
             </div>
           </SectionCard>
 
-          <SectionCard title="Experience" action={<Button size="sm" variant="outline" className="rounded-xl gap-1"><Plus className="h-4 w-4"/>Add</Button>}>
+          <SectionCard title="Experience" action={
+            <Dialog open={expDialogOpen} onOpenChange={setExpDialogOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" variant="outline" className="rounded-xl gap-1"><Plus className="h-4 w-4"/>Add</Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px] bg-background border-border">
+                <DialogHeader>
+                  <DialogTitle>Add Experience</DialogTitle>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <Field label="Role / Title" value={expRole} onChange={setExpRole} />
+                  <Field label="Company / Organization" value={expOrg} onChange={setExpOrg} />
+                  <Field label="Period (e.g. 2020 - 2022)" value={expPeriod} onChange={setExpPeriod} />
+                  <Button onClick={handleAddExperience} className="w-full mt-2">Save Experience</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          }>
             <div className="space-y-3">
               {(profile.experience_history || []).length > 0 ? profile.experience_history!.map((e: any, i) => (
                 <div key={i} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-xl border border-border p-4 hover:bg-muted/40 transition">
@@ -244,8 +308,11 @@ function Profile() {
                     <div className="text-xs text-muted-foreground">{e.org} · {e.period}</div>
                   </div>
                   <div className="flex gap-1">
-                    <Button size="sm" variant="ghost"><Edit2 className="h-4 w-4"/></Button>
-                    <Button size="sm" variant="ghost"><Trash2 className="h-4 w-4 text-destructive"/></Button>
+                    <Button size="sm" variant="ghost" onClick={() => {
+                      const history = [...profile.experience_history!];
+                      history.splice(i, 1);
+                      updateField("experience_history", history);
+                    }}><Trash2 className="h-4 w-4 text-destructive"/></Button>
                   </div>
                 </div>
               )) : (
@@ -254,7 +321,24 @@ function Profile() {
             </div>
           </SectionCard>
 
-          <SectionCard title="Education" action={<Button size="sm" variant="outline" className="rounded-xl gap-1"><Plus className="h-4 w-4"/>Add</Button>}>
+          <SectionCard title="Education" action={
+            <Dialog open={eduDialogOpen} onOpenChange={setEduDialogOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm" variant="outline" className="rounded-xl gap-1"><Plus className="h-4 w-4"/>Add</Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px] bg-background border-border">
+                <DialogHeader>
+                  <DialogTitle>Add Education</DialogTitle>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <Field label="Degree / Certificate" value={eduDegree} onChange={setEduDegree} />
+                  <Field label="Institution" value={eduInst} onChange={setEduInst} />
+                  <Field label="Year" value={eduYear} onChange={setEduYear} />
+                  <Button onClick={handleAddEducation} className="w-full mt-2">Save Education</Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          }>
             {(profile.education_history || []).length > 0 ? profile.education_history!.map((e: any, i) => (
               <div key={i} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 rounded-xl border border-border p-4 mb-3">
                 <div className="h-10 w-10 rounded-xl bg-purple-accent/10 text-purple-accent grid place-items-center shrink-0"><GraduationCap className="h-5 w-5"/></div>
@@ -262,7 +346,11 @@ function Profile() {
                   <div className="font-semibold">{e.degree}</div>
                   <div className="text-xs text-muted-foreground">{e.institution} · {e.year}</div>
                 </div>
-                <Button size="sm" variant="ghost"><Edit2 className="h-4 w-4"/></Button>
+                <Button size="sm" variant="ghost" onClick={() => {
+                  const history = [...profile.education_history!];
+                  history.splice(i, 1);
+                  updateField("education_history", history);
+                }}><Trash2 className="h-4 w-4 text-destructive"/></Button>
               </div>
             )) : (
               <div className="text-sm text-muted-foreground italic">No education added yet.</div>
@@ -272,16 +360,31 @@ function Profile() {
           <SectionCard title="Skills & Languages">
             <Label className="text-xs font-semibold text-muted-foreground mb-2 block">Skills</Label>
             <div className="flex flex-wrap gap-2 mb-4">
-              {(profile.skills_list || []).map((s: string)=>(
-                <Badge key={s} variant="secondary" className="rounded-full px-3 py-1">{s} <button className="ml-1.5 text-muted-foreground hover:text-destructive">×</button></Badge>
+              {(profile.skills_list || []).map((s: string, idx)=>(
+                <Badge key={`${s}-${idx}`} variant="secondary" className="rounded-full px-3 py-1">{s} <button className="ml-1.5 text-muted-foreground hover:text-destructive" onClick={() => {
+                  const skills = [...profile.skills_list!];
+                  skills.splice(idx, 1);
+                  updateField("skills_list", skills);
+                }}>×</button></Badge>
               ))}
-              <Button size="sm" variant="outline" className="rounded-full h-7 gap-1"><Plus className="h-3 w-3"/>Add</Button>
+              <div className="flex gap-2">
+                <Input placeholder="New skill..." value={newSkill} onChange={(e) => setNewSkill(e.target.value)} className="h-7 text-xs rounded-full w-24" />
+                <Button size="sm" variant="outline" className="rounded-full h-7 gap-1" onClick={handleAddSkill}><Plus className="h-3 w-3"/>Add</Button>
+              </div>
             </div>
             <Label className="text-xs font-semibold text-muted-foreground mb-2 block">Languages</Label>
             <div className="flex flex-wrap gap-2">
-              {(profile.languages_list || []).map((s: string)=>(
-                <Badge key={s} variant="outline" className="rounded-full px-3 py-1">{s}</Badge>
+              {(profile.languages_list || []).map((s: string, idx)=>(
+                <Badge key={`${s}-${idx}`} variant="outline" className="rounded-full px-3 py-1">{s} <button className="ml-1.5 text-muted-foreground hover:text-destructive" onClick={() => {
+                  const langs = [...profile.languages_list!];
+                  langs.splice(idx, 1);
+                  updateField("languages_list", langs);
+                }}>×</button></Badge>
               ))}
+              <div className="flex gap-2">
+                <Input placeholder="Language..." value={newLang} onChange={(e) => setNewLang(e.target.value)} className="h-7 text-xs rounded-full w-24" />
+                <Button size="sm" variant="outline" className="rounded-full h-7 gap-1" onClick={handleAddLanguage}><Plus className="h-3 w-3"/>Add</Button>
+              </div>
             </div>
           </SectionCard>
         </div>
