@@ -47,38 +47,42 @@ function Profile() {
   const [newSkill, setNewSkill] = useState("");
   const [newLang, setNewLang] = useState("");
 
-  const handleAddExperience = () => {
+  const handleAddExperience = async () => {
     if (!profile || !expRole || !expOrg) return;
     const history = [...(profile.experience_history || [])];
     history.push({ role: expRole, org: expOrg, period: expPeriod });
     updateField("experience_history", history);
     setExpRole(""); setExpOrg(""); setExpPeriod("");
     setExpDialogOpen(false);
+    try { await candidateProfileService.updateProfile(profile.id, { experience_history: history }); } catch(e) {}
   };
 
-  const handleAddEducation = () => {
+  const handleAddEducation = async () => {
     if (!profile || !eduDegree || !eduInst) return;
     const history = [...(profile.education_history || [])];
     history.push({ degree: eduDegree, institution: eduInst, year: eduYear });
     updateField("education_history", history);
     setEduDegree(""); setEduInst(""); setEduYear("");
     setEduDialogOpen(false);
+    try { await candidateProfileService.updateProfile(profile.id, { education_history: history }); } catch(e) {}
   };
 
-  const handleAddSkill = () => {
+  const handleAddSkill = async () => {
     if (!profile || !newSkill) return;
     const skills = [...(profile.skills_list || [])];
     if (!skills.includes(newSkill)) skills.push(newSkill);
     updateField("skills_list", skills);
     setNewSkill("");
+    try { await candidateProfileService.updateProfile(profile.id, { skills_list: skills }); } catch(e) {}
   };
 
-  const handleAddLanguage = () => {
+  const handleAddLanguage = async () => {
     if (!profile || !newLang) return;
     const langs = [...(profile.languages_list || [])];
     if (!langs.includes(newLang)) langs.push(newLang);
     updateField("languages_list", langs);
     setNewLang("");
+    try { await candidateProfileService.updateProfile(profile.id, { languages_list: langs }); } catch(e) {}
   };
   useEffect(() => {
     loadProfile();
@@ -308,10 +312,11 @@ function Profile() {
                     <div className="text-xs text-muted-foreground">{e.org} · {e.period}</div>
                   </div>
                   <div className="flex gap-1">
-                    <Button size="sm" variant="ghost" onClick={() => {
+                    <Button size="sm" variant="ghost" onClick={async () => {
                       const history = [...profile.experience_history!];
                       history.splice(i, 1);
                       updateField("experience_history", history);
+                      try { await candidateProfileService.updateProfile(profile.id, { experience_history: history }); } catch(e) {}
                     }}><Trash2 className="h-4 w-4 text-destructive"/></Button>
                   </div>
                 </div>
@@ -346,10 +351,11 @@ function Profile() {
                   <div className="font-semibold">{e.degree}</div>
                   <div className="text-xs text-muted-foreground">{e.institution} · {e.year}</div>
                 </div>
-                <Button size="sm" variant="ghost" onClick={() => {
+                <Button size="sm" variant="ghost" onClick={async () => {
                   const history = [...profile.education_history!];
                   history.splice(i, 1);
                   updateField("education_history", history);
+                  try { await candidateProfileService.updateProfile(profile.id, { education_history: history }); } catch(e) {}
                 }}><Trash2 className="h-4 w-4 text-destructive"/></Button>
               </div>
             )) : (
@@ -361,10 +367,11 @@ function Profile() {
             <Label className="text-xs font-semibold text-muted-foreground mb-2 block">Skills</Label>
             <div className="flex flex-wrap gap-2 mb-4">
               {(profile.skills_list || []).map((s: string, idx)=>(
-                <Badge key={`${s}-${idx}`} variant="secondary" className="rounded-full px-3 py-1">{s} <button className="ml-1.5 text-muted-foreground hover:text-destructive" onClick={() => {
+                <Badge key={`${s}-${idx}`} variant="secondary" className="rounded-full px-3 py-1">{s} <button className="ml-1.5 text-muted-foreground hover:text-destructive" onClick={async () => {
                   const skills = [...profile.skills_list!];
                   skills.splice(idx, 1);
                   updateField("skills_list", skills);
+                  try { await candidateProfileService.updateProfile(profile.id, { skills_list: skills }); } catch(e) {}
                 }}>×</button></Badge>
               ))}
               <div className="flex gap-2">
@@ -375,10 +382,11 @@ function Profile() {
             <Label className="text-xs font-semibold text-muted-foreground mb-2 block">Languages</Label>
             <div className="flex flex-wrap gap-2">
               {(profile.languages_list || []).map((s: string, idx)=>(
-                <Badge key={`${s}-${idx}`} variant="outline" className="rounded-full px-3 py-1">{s} <button className="ml-1.5 text-muted-foreground hover:text-destructive" onClick={() => {
+                <Badge key={`${s}-${idx}`} variant="outline" className="rounded-full px-3 py-1">{s} <button className="ml-1.5 text-muted-foreground hover:text-destructive" onClick={async () => {
                   const langs = [...profile.languages_list!];
                   langs.splice(idx, 1);
                   updateField("languages_list", langs);
+                  try { await candidateProfileService.updateProfile(profile.id, { languages_list: langs }); } catch(e) {}
                 }}>×</button></Badge>
               ))}
               <div className="flex gap-2">

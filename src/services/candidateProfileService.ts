@@ -140,10 +140,14 @@ export const candidateProfileService = {
     if (updates.linkedin !== undefined) dbUpdates.linkedin_url = updates.linkedin;
     if (updates.portfolio_url !== undefined) dbUpdates.portfolio_url = updates.portfolio_url;
 
-    const { error } = await supabase
+    console.log("Sending dbUpdates to Supabase:", dbUpdates);
+
+    const { error, data } = await supabase
       .from("profiles")
       .update(dbUpdates)
-      .eq("id", userId);
+      .eq("id", userId)
+      .select();
+    console.log("Supabase update result:", { error, data });
 
     if (error) {
       throw new ApiError("Failed to update profile: " + error.message);
