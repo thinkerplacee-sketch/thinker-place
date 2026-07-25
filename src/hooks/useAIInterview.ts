@@ -88,7 +88,10 @@ export function useAIInterview(onComplete: (evaluation: any) => void) {
   const startInterview = async (context: InterviewContext) => {
     try {
       const { jobTitle, department, experienceLevel, jobDescription, resumeText, requiredSkills, candidateName } = context;
-      const firstName = candidateName.trim().split(" ")[0] || "Candidate";
+      const rawFirst = candidateName.trim().split(" ")[0];
+      // Only use the name if it's a real name (not the fallback "Candidate")
+      const hasRealName = rawFirst && rawFirst !== "Candidate";
+      const firstName = hasRealName ? rawFirst : "";
 
       // 1. Acquire microphone
       let hasMic = false;
@@ -134,19 +137,20 @@ export function useAIInterview(onComplete: (evaluation: any) => void) {
 
       // 4. Log events
       const startEvents = [
-        createEvent("INTERVIEW_STARTED", 0, { role: jobTitle, candidate: firstName, department }),
+        createEvent("INTERVIEW_STARTED", 0, { role: jobTitle, candidate: firstName || "Candidate", department }),
         createEvent("BLUEPRINT_CREATED", 0, { stages: bp.stages.map(s => s.name), skills: bp.skills.map(s => s.name), totalQuestions: bp.totalEstimatedQuestions }),
         createEvent("RUNTIME_INITIALIZED", 0, { skillCount: Object.keys(rt.skills).length, topicCount: rt.topicCoverage.length })
       ];
       eventsRef.current = startEvents;
       setEventLog(startEvents);
 
-      // 5. Generate greeting
+      // 5. Generate greeting — only include name if we have a real one
       const hour = new Date().getHours();
       const timeGreeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-      const greetingText = `${timeGreeting} ${firstName}! Welcome to your interview for the ${jobTitle} role. I will be your interviewer today. We have about ${bp.stages.length} areas to cover, starting with ${bp.stages[0]?.name || "an introduction"}. Whenever you are ready, tell me a little about yourself and your experience.`;
+      const nameGreeting = hasRealName ? ` ${firstName}` : "";
+      const greetingText = `${timeGreeting}${nameGreeting}! Welcome to your interview for the ${jobTitle} role. I will be your interviewer today. We have about ${bp.stages.length} areas to cover, starting with ${bp.stages[0]?.name || "an introduction"}. Whenever you are ready, tell me a little about yourself and your experience.`;
 
-      const systemMsg: InterviewMessage = { role: "system", content: `AI Interviewer for ${jobTitle} at ${department}. Candidate: ${firstName}.` };
+      const systemMsg: InterviewMessage = { role: "system", content: `AI Interviewer for ${jobTitle} at ${department}.${hasRealName ? ` Candidate: ${firstName}.` : ""}` };
       const greetingMsg: InterviewMessage = { role: "assistant", content: greetingText };
       setMessages([systemMsg, greetingMsg]);
       lastQuestionRef.current = "Tell me about yourself and your experience.";

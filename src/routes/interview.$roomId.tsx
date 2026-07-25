@@ -67,8 +67,17 @@ function InterviewRoom() {
             try { profile = JSON.parse(candidateSession); } catch (_) {}
           }
         }
+
+        // 1b. Fetch the REAL name from Supabase profiles table (most reliable source)
+        let realProfileName = "";
+        if (!isPlaceholderMode() && profile?.id) {
+          try {
+            const { data: dbProfile } = await supabase.from("profiles").select("name").eq("id", profile.id).maybeSingle();
+            if (dbProfile?.name) realProfileName = dbProfile.name.trim();
+          } catch (_) {}
+        }
         
-        let sessionFallbackName = profile?.name || profile?.full_name || "Candidate";
+        let sessionFallbackName = realProfileName || "Candidate";
         ctx.candidateName = sessionFallbackName;
 
         let interviewData: any = null;
@@ -153,7 +162,10 @@ function InterviewRoom() {
         let resolvedTitle = activeCardCtx?.jobTitle || jobData?.title || interviewData?.job_title || interviewData?.jobTitle || appData?.job_title || appData?.jobTitle || appData?.title;
         let resolvedDept = activeCardCtx?.department || jobData?.department || interviewData?.department || appData?.department;
         let resolvedReqs = activeCardCtx?.requiredSkills || jobData?.requirements || interviewData?.requirements || appData?.requirements;
-        let resolvedCandidateName = activeCardCtx?.candidateName || interviewData?.candidate_name || interviewData?.candidateName || appData?.candidate_name || appData?.full_name || appData?.name || profile?.name || sessionFallbackName;
+
+        // For candidate name: ONLY use the real Supabase profile name, never mock data
+        // realProfileName was fetched from Supabase above; if empty, use "Candidate"
+        let resolvedCandidateName = realProfileName || "Candidate";
 
         if (!resolvedTitle) {
           const firstJob = (localDB.getTable("thinker_place_jobs") || [])[0];
@@ -173,9 +185,7 @@ function InterviewRoom() {
             ? resolvedReqs.split(",").map((s: string) => s.trim()).filter(Boolean)
             : resolvedReqs;
         }
-        if (resolvedCandidateName && resolvedCandidateName !== "System Admin") {
-          ctx.candidateName = resolvedCandidateName;
-        }
+        ctx.candidateName = resolvedCandidateName;
 
         // Load resume text
         if (appData && appData.resume_text) {
