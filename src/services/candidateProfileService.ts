@@ -75,7 +75,7 @@ export const candidateProfileService = {
       role: profile.role,
       avatar_url: profile.avatar_url,
       phone: profile.phone,
-      linkedin: profile.linkedin,
+      linkedin: profile.linkedin_url || profile.linkedin,
       experience: profile.experience,
       current_role: profile.current_role,
       date_of_birth: profile.date_of_birth,
@@ -137,7 +137,7 @@ export const candidateProfileService = {
     if (updates.education_history !== undefined) dbUpdates.education = updates.education_history;
     if (updates.skills_list !== undefined) dbUpdates.skills = updates.skills_list;
     if (updates.languages_list !== undefined) dbUpdates.languages = updates.languages_list;
-    if (updates.linkedin !== undefined) dbUpdates.linkedin = updates.linkedin;
+    if (updates.linkedin !== undefined) dbUpdates.linkedin_url = updates.linkedin;
     if (updates.portfolio_url !== undefined) dbUpdates.portfolio_url = updates.portfolio_url;
 
     const { error } = await supabase
