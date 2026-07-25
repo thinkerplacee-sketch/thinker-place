@@ -6,13 +6,37 @@ import { useApplications } from "@/hooks/useApplications";
 import { PageHeader, SectionCard, StatusBadge } from "@/components/candidate/ui";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Video, Calendar, Clock, Building2, User, ChevronRight, ExternalLink } from "lucide-react";
+import { Video, Calendar, Clock, Building2, User, ChevronRight, ExternalLink, CheckCircle2, X, PartyPopper } from "lucide-react";
 import { isPlaceholderMode, localDB } from "@/services/localDatabase";
 
 export const Route = createFileRoute("/candidate/interviews")({ component: Interviews });
 
 function Interviews() {
   const { applications, isLoading: appsLoading } = useApplications();
+  const [completedBanner, setCompletedBanner] = React.useState<{
+    interviewId: string;
+    jobTitle: string;
+    score: number | null;
+    completedAt: string;
+  } | null>(null);
+
+  // Check for recently completed interview on mount
+  React.useEffect(() => {
+    try {
+      const completedStr = localStorage.getItem("thinker_place_interview_just_completed");
+      if (completedStr) {
+        const data = JSON.parse(completedStr);
+        setCompletedBanner(data);
+        // Auto-dismiss after 10 seconds
+        const timer = setTimeout(() => {
+          setCompletedBanner(null);
+        }, 10000);
+        // Remove flag so it doesn't show again on next visit
+        localStorage.removeItem("thinker_place_interview_just_completed");
+        return () => clearTimeout(timer);
+      }
+    } catch (_) {}
+  }, []);
 
   // Query interviews linked to candidate applications
   const { data: interviews = [], isLoading: ivsLoading } = useQuery({
@@ -122,6 +146,7 @@ function Interviews() {
     localStorage.setItem("thinker_place_active_interview_context", JSON.stringify(contextPayload));
   };
 
+  // Filter: only truly upcoming interviews (Scheduled status)
   const upcoming = interviews.filter((iv: any) => iv.status === "Scheduled");
   const past = interviews.filter((iv: any) => iv.status === "Completed" || iv.status === "Cancelled");
 
@@ -130,6 +155,38 @@ function Interviews() {
   return (
     <div className="space-y-6">
       <PageHeader title="Interview Center" subtitle="Manage upcoming interviews and review past feedback." />
+
+      {/* ── Recently Completed Banner ── */}
+      {completedBanner && (
+        <div className="relative overflow-hidden rounded-2xl border border-success/30 bg-gradient-to-r from-success/10 via-success/5 to-emerald-500/10 p-5 shadow-soft animate-in fade-in slide-in-from-top-4 duration-500">
+          <button
+            onClick={() => setCompletedBanner(null)}
+            className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-xl bg-success/20 grid place-items-center shrink-0">
+              <PartyPopper className="h-6 w-6 text-success" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-bold text-lg flex items-center gap-2">
+                <CheckCircle2 className="h-5 w-5 text-success" />
+                Interview Completed!
+              </h3>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                Your interview for <span className="font-semibold text-foreground">{completedBanner.jobTitle}</span> has been successfully submitted.
+                {completedBanner.score !== null && (
+                  <> You scored <span className="font-bold text-success">{completedBanner.score}%</span>.</>
+                )}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                🎉 Great job! Your evaluation has been sent to the hiring team. You'll hear back soon.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {isLoadingTotal ? (
         <div className="py-12 text-center space-y-4">

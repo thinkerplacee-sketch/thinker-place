@@ -251,6 +251,15 @@ function InterviewRoom() {
       ...evalData,
       interview_id: interviewId || roomId
     }));
+
+    // Flag for Interview Center to show completion message
+    localStorage.setItem("thinker_place_interview_just_completed", JSON.stringify({
+      interviewId: interviewId || roomId,
+      jobTitle: interviewContext.jobTitle || "Interview",
+      score: evalData.overallScore || evalData.score || null,
+      completedAt: new Date().toISOString()
+    }));
+
     setEvaluationResult(evalData);
   };
 
