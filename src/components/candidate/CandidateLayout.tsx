@@ -91,7 +91,7 @@ export function CandidateLayout({ children }: { children: ReactNode }) {
     <div className="h-screen w-full bg-background flex overflow-hidden">
       <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar sticky top-0 h-screen">
         <div className="flex items-center gap-3 px-6 h-16 shrink-0 border-b border-sidebar-border">
-          <img src="/logo.png" alt="THINKER PLACE Logo" className="h-8 w-auto object-contain" />
+          <img src="/logo.png" alt="THINKER PLACE Logo" className="h-11 w-auto object-contain" />
         </div>
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5 custom-scrollbar">
           {nav.map((g, i) => (
