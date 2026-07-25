@@ -23,6 +23,17 @@ function AdminAuditLogs() {
   const { data: logs = [], isLoading, error } = useQuery({
     queryKey: ["auditLogs"],
     queryFn: async () => {
+      const isConfigured = !supabase.supabaseUrl?.includes("placeholder");
+      if (!isConfigured) {
+        const localDBModule = await import("@/services/localDatabase");
+        const logs = localDBModule.localDB.getTable("thinker_place_audit_logs") || [];
+        const profiles = localDBModule.localDB.getTable("thinker_place_profiles") || [];
+        return logs.map(log => ({
+          ...log,
+          profiles: profiles.find(p => p.id === log.actor_id) || { name: "System Admin", email: "admin@acmetech.com" }
+        })).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      }
+      
       const { data, error: dbErr } = await supabase
         .from("audit_logs")
         .select(`

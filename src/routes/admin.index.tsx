@@ -6,6 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarUI } from "@/components/ui/calendar";
+import { toast } from "sonner";
+import { format } from "date-fns";
 import {
   Briefcase, Users, FileText, ClipboardCheck, Video, Calendar,
   FileCheck, BarChart3, TrendingUp, Bell, Mail, ChevronRight,
@@ -18,38 +22,18 @@ export const Route = createFileRoute("/admin/")({
 });
 
 const iconMap: Record<string, any> = {
-  Code,
-  ShoppingBag,
-  Palette,
-  BarChart3,
-  Cloud,
-  Briefcase,
-  Users,
-  FileText,
-  ClipboardCheck,
-  Video,
-  Calendar,
-  FileCheck,
-  TrendingUp,
-  Bell,
-  Mail,
-  Hourglass,
-  Edit3,
-  CalendarClock,
-  Send,
-  UserCheck,
-  UserX,
+  Code, ShoppingBag, Palette, BarChart3, Cloud, Briefcase, Users,
+  FileText, ClipboardCheck, Video, Calendar, FileCheck, TrendingUp,
+  Bell, Mail, Hourglass, Edit3, CalendarClock, Send, UserCheck, UserX,
 };
 
 function AdminIndexComponent() {
+  const [date, setDate] = React.useState<Date | undefined>(new Date());
+  
   const [currentUser] = React.useState(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("admin_user");
-      if (saved) {
-        try {
-          return JSON.parse(saved);
-        } catch (e) {}
-      }
+      if (saved) return JSON.parse(saved);
     }
     return { name: "Rahul Sharma", email: "admin@acmetech.com" };
   });
@@ -57,58 +41,32 @@ function AdminIndexComponent() {
   const { data, isLoading } = useQuery({
     queryKey: ["adminDashboardData"],
     queryFn: () => dashboardService.getAdminDashboardData(),
-    refetchInterval: 5000, // Auto refresh every 5 seconds for realtime experience
+    refetchInterval: 5000,
   });
 
-  // Safe fallback to mock data structure
   const d = data || {
-    stats: {
-      totalJobs: 24,
-      activeJobs: 16,
-      totalCandidates: 1248,
-      applicationsReceived: 856,
-      screeningPending: 128,
-      assessmentPending: 94,
-      interviewsScheduled: 36,
-      offersSent: 12,
-      hiredCandidates: 18,
-      rejectedCandidates: 241,
-    },
-    funnel: [
-      { stage: "Applications", value: 856, pct: 100, color: "bg-primary" },
-      { stage: "Screening", value: 342, pct: 40, color: "bg-purple-accent" },
-      { stage: "Assessment", value: 148, pct: 17, color: "bg-warning" },
-      { stage: "Interview", value: 54, pct: 6, color: "bg-success" },
-      { stage: "Offer", value: 12, pct: 1.4, color: "bg-info" },
-      { stage: "Hired", value: 18, pct: 2.1, color: "bg-primary/70" },
-    ],
-    topJobs: [
-      { title: "Full Stack Developer", dept: "Engineering", apps: 48, icon: "Code", tone: "bg-primary/10 text-primary" },
-      { title: "Product Manager", dept: "Product", apps: 32, icon: "ShoppingBag", tone: "bg-warning/15 text-warning" },
-      { title: "UI/UX Designer", dept: "Design", apps: 28, icon: "Palette", tone: "bg-purple-accent/10 text-purple-accent" },
-      { title: "Data Analyst", dept: "Data", apps: 26, icon: "BarChart3", tone: "bg-info/10 text-info" },
-      { title: "DevOps Engineer", dept: "Engineering", apps: 24, icon: "Cloud", tone: "bg-success/10 text-success" },
-    ],
-    ats: [
-      { label: "80 - 100 (Excellent)", value: "312 (25%)", color: "bg-success" },
-      { label: "60 - 79 (Good)", value: "496 (40%)", color: "bg-info" },
-      { label: "40 - 59 (Average)", value: "328 (26%)", color: "bg-warning" },
-      { label: "20 - 39 (Poor)", value: "92 (7%)", color: "bg-primary" },
-      { label: "0 - 19 (Very Poor)", value: "20 (2%)", color: "bg-destructive" },
-    ],
-    activities: [
-      { icon: FileText, tone: "bg-info/10 text-info", title: "New application received for", strong: "Full Stack Developer", meta: "by Priya Singh", time: "2m ago" },
-      { icon: Edit3, tone: "bg-warning/15 text-warning", title: "Assessment completed by", strong: "Rohit Kumar", meta: "for Product Manager", time: "15m ago" },
-      { icon: Calendar, tone: "bg-purple-accent/10 text-purple-accent", title: "Interview scheduled with", strong: "Ananya Das", meta: "for UI/UX Designer", time: "1h ago" },
-      { icon: Send, tone: "bg-primary/10 text-primary", title: "Offer sent to", strong: "Vikram Patel", meta: "for DevOps Engineer", time: "3h ago" },
-      { icon: UserCheck, tone: "bg-success/10 text-success", title: "Candidate hired", strong: "Sneha Iyer", meta: "for Data Analyst", time: "5h ago" },
-    ],
-    interviews: [
-      { name: "Arjun Mehta", role: "Senior Developer", date: "May 31, 2025", time: "11:00 AM", type: "Technical", tone: "bg-info/10 text-info" },
-      { name: "Neha Verma", role: "Product Manager", date: "May 31, 2025", time: "02:00 PM", type: "HR Interview", tone: "bg-purple-accent/10 text-purple-accent" },
-      { name: "Rohit Kumar", role: "Data Analyst", date: "Jun 1, 2025", time: "10:00 AM", type: "AI Interview", tone: "bg-primary/10 text-primary" },
-      { name: "Priya Singh", role: "UI/UX Designer", date: "Jun 1, 2025", time: "03:30 PM", type: "Technical", tone: "bg-info/10 text-info" },
-    ],
+    stats: { totalJobs: 0, activeJobs: 0, totalCandidates: 0, applicationsReceived: 0, screeningPending: 0, assessmentPending: 0, interviewsScheduled: 0, offersSent: 0, hiredCandidates: 0, rejectedCandidates: 0 },
+    funnel: [], topJobs: [], ats: [], activities: [], interviews: []
+  };
+
+  const handleExport = () => {
+    // Generate simple CSV from stats
+    const csvContent = "data:text/csv;charset=utf-8," 
+      + "Metric,Value\n"
+      + `Total Jobs,${d.stats.totalJobs}\n`
+      + `Active Jobs,${d.stats.activeJobs}\n`
+      + `Total Candidates,${d.stats.totalCandidates}\n`
+      + `Applications Received,${d.stats.applicationsReceived}\n`
+      + `Hired Candidates,${d.stats.hiredCandidates}\n`;
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `Thinkerplace_Report_${format(date || new Date(), "yyyy-MM-dd")}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast.success("Report exported successfully!");
   };
 
   const primaryStats = [
@@ -139,8 +97,26 @@ function AdminIndexComponent() {
           </p>
         </div>
         <div className="hidden md:flex gap-2 shrink-0">
-          <Button variant="outline" className="rounded-xl gap-2"><Calendar className="h-4 w-4"/> May 24 – May 30, 2025 <ChevronDown className="h-4 w-4"/></Button>
-          <Button variant="outline" className="rounded-xl gap-2"><Download className="h-4 w-4"/> Export Report</Button>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="rounded-xl gap-2 font-normal">
+                <Calendar className="h-4 w-4"/> 
+                {date ? format(date, "MMM dd, yyyy") : <span>Pick a date</span>}
+                <ChevronDown className="h-4 w-4"/>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="end">
+              <CalendarUI
+                mode="single"
+                selected={date}
+                onSelect={setDate}
+                initialFocus
+              />
+            </PopoverContent>
+          </Popover>
+          <Button variant="outline" className="rounded-xl gap-2" onClick={handleExport}>
+            <Download className="h-4 w-4"/> Export Report
+          </Button>
         </div>
       </div>
 

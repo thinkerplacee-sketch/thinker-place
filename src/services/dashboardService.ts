@@ -145,13 +145,82 @@ export const dashboardService = {
         { stage: "Hired", value: dynamicStats.hiredCandidates, pct: Math.round((dynamicStats.hiredCandidates / totalAppsVal) * 100), color: "bg-primary/70" },
       ];
 
+      const jobAppsMap: Record<string, number> = {};
+      localApps.forEach(app => {
+        jobAppsMap[app.job_id] = (jobAppsMap[app.job_id] || 0) + 1;
+      });
+      const topJobs: TopJob[] = localJobs
+        .filter(j => j.status === "Published")
+        .map(j => ({
+          title: j.title,
+          dept: j.department,
+          apps: jobAppsMap[j.id] || 0,
+          icon: "Code",
+          tone: "bg-primary/10 text-primary"
+        }))
+        .sort((a, b) => b.apps - a.apps)
+        .slice(0, 5);
+
+      let excelCount = 0, goodCount = 0, avgCount = 0, poorCount = 0, veryPoorCount = 0;
+      const totalScores = localApps.length || 1;
+      localApps.forEach(app => {
+        const s = app.ats_score || 0;
+        if (s >= 80) excelCount++;
+        else if (s >= 60) goodCount++;
+        else if (s >= 40) avgCount++;
+        else if (s >= 20) poorCount++;
+        else veryPoorCount++;
+      });
+      const ats: AtsDistribution[] = [
+        { label: "80 - 100 (Excellent)", value: `${excelCount} (${Math.round((excelCount / totalScores) * 100)}%)`, color: "bg-success" },
+        { label: "60 - 79 (Good)", value: `${goodCount} (${Math.round((goodCount / totalScores) * 100)}%)`, color: "bg-info" },
+        { label: "40 - 59 (Average)", value: `${avgCount} (${Math.round((avgCount / totalScores) * 100)}%)`, color: "bg-warning" },
+        { label: "20 - 39 (Poor)", value: `${poorCount} (${Math.round((poorCount / totalScores) * 100)}%)`, color: "bg-primary" },
+        { label: "0 - 19 (Very Poor)", value: `${veryPoorCount} (${Math.round((veryPoorCount / totalScores) * 100)}%)`, color: "bg-destructive" },
+      ];
+
+      const localInterviews = localDB.getTable("thinker_place_interviews") || [];
+      const scheduledInterviews = localInterviews.filter(iv => iv.status === "Scheduled").sort((a, b) => new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime()).slice(0, 4);
+      const interviews = scheduledInterviews.map(iv => {
+        const app = localApps.find(a => a.id === iv.application_id);
+        const profile = localProfs.find(p => p.id === app?.candidate_id);
+        const job = localJobs.find(j => j.id === app?.job_id);
+        const toneMap: Record<string, string> = { Technical: "bg-info/10 text-info", HR: "bg-purple-accent/10 text-purple-accent", AI: "bg-primary/10 text-primary" };
+        return {
+          name: profile?.name || "Unknown Candidate",
+          role: job?.title || "Unknown Role",
+          date: new Date(iv.scheduled_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+          time: new Date(iv.scheduled_at).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }),
+          type: iv.type || "Technical",
+          tone: toneMap[iv.type || "Technical"] || "bg-primary/10 text-primary"
+        };
+      });
+
+      const localLogs = localDB.getTable("thinker_place_audit_logs") || [];
+      const recentLogs = localLogs.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 5);
+      const activities = recentLogs.map(log => {
+        const profile = localProfs.find(p => p.id === log.actor_id);
+        const date = new Date(log.created_at);
+        const timeDiff = Math.max(1, Math.round((Date.now() - date.getTime()) / 60000));
+        const timeLabel = timeDiff < 60 ? `${timeDiff}m ago` : timeDiff < 1440 ? `${Math.round(timeDiff/60)}h ago` : `${Math.round(timeDiff/1440)}d ago`;
+        return {
+          type: "log",
+          icon: "FileText",
+          tone: "bg-info/10 text-info",
+          title: log.action,
+          strong: log.details?.strong || "",
+          meta: `by ${profile?.name || "System"}`,
+          time: timeLabel
+        };
+      });
+
       return {
         stats: dynamicStats,
         funnel: dynamicFunnel,
-        topJobs: mockTopJobs,
-        ats: mockAts,
-        activities: mockActivities,
-        interviews: mockInterviews,
+        topJobs,
+        ats,
+        activities,
+        interviews,
       };
     }
 
