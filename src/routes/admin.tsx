@@ -579,15 +579,15 @@ function AdminDashboard() {
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-background/80 backdrop-blur-sm animate-fade-in" onClick={() => setMobileSidebarOpen(false)} />
           <aside className="relative flex w-64 flex-col border-r border-border bg-card h-screen animate-in slide-in-from-left duration-200">
-            <div className="flex items-center justify-between px-5 py-5 border-b border-border">
+            <div className="flex items-center justify-between px-5 h-16 shrink-0 border-b border-border">
               <div className="flex items-center gap-3">
-                <img src="/logo.png" alt="THINKER PLACE Logo" className="h-9 w-auto object-contain" />
+                <img src="/logo.png" alt="THINKER PLACE Logo" className="h-11 w-auto object-contain" />
               </div>
               <Button variant="ghost" size="icon" onClick={() => setMobileSidebarOpen(false)} className="rounded-xl h-8 w-8">
                 <X className="h-4 w-4" />
               </Button>
             </div>
-            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
+            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4 custom-scrollbar">
               {sidebar.map((g, i) => (
                 <div key={i}>
                   {g.section && <div className="px-3 pb-2 text-[10px] font-bold tracking-widest text-muted-foreground">{g.section}</div>}
@@ -625,10 +625,10 @@ function AdminDashboard() {
 
       {/* Sidebar */}
       <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-border bg-card sticky top-0 h-screen">
-        <div className="flex items-center gap-3 px-5 py-5 border-b border-border">
-          <img src="/logo.png" alt="THINKER PLACE Logo" className="h-9 w-auto object-contain" />
+        <div className="flex items-center gap-3 px-5 h-16 shrink-0 border-b border-border">
+          <img src="/logo.png" alt="THINKER PLACE Logo" className="h-11 w-auto object-contain" />
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4 custom-scrollbar">
           {sidebar.map((g, i) => (
             <div key={i}>
               {g.section && <div className="px-3 pb-2 text-[10px] font-bold tracking-widest text-muted-foreground">{g.section}</div>}
