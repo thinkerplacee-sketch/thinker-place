@@ -118,6 +118,29 @@ function Profile() {
           if (details.city) updates.location = details.city;
           if (details.phone) updates.phone = details.phone;
 
+          const expHistory: any[] = [];
+          if (details.currentRole || details.currentCompany) {
+            expHistory.push({
+              role: details.currentRole || "Professional Role",
+              org: details.currentCompany || "Company",
+              period: details.experienceLevel || "Present"
+            });
+          }
+          if (expHistory.length > 0) updates.experience_history = expHistory;
+
+          const eduHistory: any[] = [];
+          if (details.degree || details.university || details.education) {
+            eduHistory.push({
+              degree: details.degree || details.education || "Degree",
+              institution: details.university || "Institution",
+              year: "Completed"
+            });
+          }
+          if (eduHistory.length > 0) updates.education_history = eduHistory;
+          if (details.currentRole || details.name) {
+            updates.summary = `Synced summary from resume. Role: ${details.currentRole || "N/A"}, Experience: ${details.experienceLevel || "N/A"}.`;
+          }
+
           const updated = await candidateProfileService.updateProfile(profile.id, updates);
           setProfile(updated);
           toast.success("Profile synced from your latest application resume!");

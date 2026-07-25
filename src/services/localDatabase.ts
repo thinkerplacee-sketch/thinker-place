@@ -373,6 +373,20 @@ const initialProfiles = [
     name: "Vaishnavi Dattatray Shinde",
     email: "vaishnavids09@gmail.com",
     role: "candidate",
+    current_title: "Security & Compliance Engineer",
+    current_company: "Acme Corp",
+    total_experience: "4 years",
+    location: "Mumbai, India",
+    summary: "Experienced Engineer specializing in security compliance, React, TypeScript, and modern web architectures.",
+    skills_list: ["React", "TypeScript", "Problem Solving", "SOC2", "GDPR", "Node.js"],
+    languages_list: ["English", "Hindi", "Marathi"],
+    experience_history: [
+      { role: "Security & Compliance Engineer", org: "Acme Corp", period: "2022 - Present" },
+      { role: "Frontend Developer", org: "TechSolutions India", period: "2020 - 2022" }
+    ],
+    education_history: [
+      { degree: "B.Tech in Computer Science", institution: "Mumbai University", year: "2020" }
+    ],
     created_at: new Date().toISOString(),
   }
 ];
