@@ -9,11 +9,7 @@ export function useJobs(filters?: { status?: JobStatusType; search?: string }) {
 
   useRealtimeSubscription("jobs", ["jobs"]);
 
-  const {
-    data: jobs = [],
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: jobs = [], isLoading, error } = useQuery({
     queryKey: ["jobs", filters],
     queryFn: () => jobService.getJobs(filters),
   });

@@ -5,14 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { ChevronRight, TrendingUp, TrendingDown } from "lucide-react";
 
 export function PageHeader({
-  title,
-  subtitle,
-  action,
-}: {
-  title: string;
-  subtitle?: string;
-  action?: ReactNode;
-}) {
+  title, subtitle, action,
+}: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 mb-6">
       <div className="min-w-0">
@@ -25,17 +19,9 @@ export function PageHeader({
 }
 
 export function StatCard({
-  icon: Icon,
-  label,
-  value,
-  trend,
-  tone = "primary",
-  extra,
+  icon: Icon, label, value, trend, tone = "primary", extra,
 }: {
-  icon: any;
-  label: string;
-  value: string;
-  trend?: { value: string; up?: boolean };
+  icon: any; label: string; value: string; trend?: { value: string; up?: boolean };
   tone?: "primary" | "purple" | "success" | "warning" | "danger" | "info";
   extra?: ReactNode;
 }) {
@@ -63,17 +49,8 @@ export function StatCard({
         {(trend || extra) && (
           <div className="mt-3 flex items-center gap-2 text-xs">
             {trend && (
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 font-semibold",
-                  trend.up ? "text-success" : "text-destructive",
-                )}
-              >
-                {trend.up ? (
-                  <TrendingUp className="h-3 w-3" />
-                ) : (
-                  <TrendingDown className="h-3 w-3" />
-                )}
+              <span className={cn("inline-flex items-center gap-1 font-semibold", trend.up ? "text-success" : "text-destructive")}>
+                {trend.up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
                 {trend.value}
               </span>
             )}
@@ -88,33 +65,29 @@ export function StatCard({
 export function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
     "In Progress": "bg-info/10 text-info border-info/20",
-    Applied: "bg-info/10 text-info border-info/20",
-    Screening: "bg-purple-accent/10 text-purple-accent border-purple-accent/20",
-    Assessment: "bg-warning/15 text-warning border-warning/30",
-    Interview: "bg-primary/10 text-primary border-primary/20",
-    Offered: "bg-success/10 text-success border-success/20",
-    Hired: "bg-success/10 text-success border-success/20",
-    Rejected: "bg-destructive/10 text-destructive border-destructive/20",
-    Closed: "bg-muted text-muted-foreground border-border",
-    Pending: "bg-warning/15 text-warning border-warning/30",
-    Completed: "bg-success/10 text-success border-success/20",
-    Scheduled: "bg-primary/10 text-primary border-primary/20",
-    New: "bg-primary text-primary-foreground border-transparent",
+    "Applied": "bg-info/10 text-info border-info/20",
+    "Screening": "bg-purple-accent/10 text-purple-accent border-purple-accent/20",
+    "Assessment": "bg-warning/15 text-warning border-warning/30",
+    "Interview": "bg-primary/10 text-primary border-primary/20",
+    "Offered": "bg-success/10 text-success border-success/20",
+    "Hired": "bg-success/10 text-success border-success/20",
+    "Rejected": "bg-destructive/10 text-destructive border-destructive/20",
+    "Closed": "bg-muted text-muted-foreground border-border",
+    "Pending": "bg-warning/15 text-warning border-warning/30",
+    "Completed": "bg-success/10 text-success border-success/20",
+    "Scheduled": "bg-primary/10 text-primary border-primary/20",
+    "New": "bg-primary text-primary-foreground border-transparent",
   };
   return (
-    <Badge
-      variant="outline"
-      className={cn(
-        "rounded-full font-semibold px-2.5 py-0.5",
-        map[status] || "bg-muted text-muted-foreground",
-      )}
-    >
+    <Badge variant="outline" className={cn("rounded-full font-semibold px-2.5 py-0.5", map[status] || "bg-muted text-muted-foreground")}>
       {status}
     </Badge>
   );
 }
 
-export function ProgressTimeline({ stages, current }: { stages: string[]; current: number }) {
+export function ProgressTimeline({
+  stages, current,
+}: { stages: string[]; current: number }) {
   return (
     <div className="relative">
       <div className="absolute top-4 left-0 right-0 h-1 bg-muted rounded-full" />
@@ -122,10 +95,7 @@ export function ProgressTimeline({ stages, current }: { stages: string[]; curren
         className="absolute top-4 left-0 h-1 bg-gradient-to-r from-primary to-purple-accent rounded-full transition-all"
         style={{ width: `${(current / (stages.length - 1)) * 100}%` }}
       />
-      <div
-        className="relative grid"
-        style={{ gridTemplateColumns: `repeat(${stages.length}, 1fr)` }}
-      >
+      <div className="relative grid" style={{ gridTemplateColumns: `repeat(${stages.length}, 1fr)` }}>
         {stages.map((s, i) => {
           const done = i < current;
           const active = i === current;
@@ -135,19 +105,13 @@ export function ProgressTimeline({ stages, current }: { stages: string[]; curren
                 className={cn(
                   "h-8 w-8 rounded-full grid place-items-center border-2 text-xs font-bold transition-all z-10",
                   done && "bg-success border-success text-success-foreground",
-                  active &&
-                    "bg-primary border-primary text-primary-foreground ring-4 ring-primary/20 scale-110",
-                  !done && !active && "bg-card border-border text-muted-foreground",
+                  active && "bg-primary border-primary text-primary-foreground ring-4 ring-primary/20 scale-110",
+                  !done && !active && "bg-card border-border text-muted-foreground"
                 )}
               >
                 {done ? "✓" : i + 1}
               </div>
-              <div
-                className={cn(
-                  "text-xs font-medium text-center",
-                  active ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
+              <div className={cn("text-xs font-medium text-center", active ? "text-foreground" : "text-muted-foreground")}>
                 {s}
               </div>
             </div>
@@ -159,16 +123,8 @@ export function ProgressTimeline({ stages, current }: { stages: string[]; curren
 }
 
 export function SectionCard({
-  title,
-  action,
-  children,
-  className,
-}: {
-  title: string;
-  action?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
+  title, action, children, className,
+}: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <Card className={cn("border-border rounded-2xl shadow-soft", className)}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-5 pt-5 pb-3">

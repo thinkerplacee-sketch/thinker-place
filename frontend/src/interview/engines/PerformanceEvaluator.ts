@@ -2,40 +2,28 @@
 // Enterprise AI Interview Platform — Engine 5: Performance Evaluator
 // ═══════════════════════════════════════════════════════════════════════════════
 
-import {
-  InterviewRuntime,
-  InterviewBlueprint,
-  DifficultyLevel,
-  PerformanceRecord,
-  AnswerAnalysis,
+import { 
+  InterviewRuntime, 
+  InterviewBlueprint, 
+  DifficultyLevel, 
+  PerformanceRecord, 
+  AnswerAnalysis, 
   StructuredLLMResponse,
-  KnowledgeNode,
+  KnowledgeNode 
 } from "../models/interview.types";
 import { ENGINE_CONFIG } from "../config/engine.config";
 import { applyStressDowngrade } from "./DifficultyEngine";
 
-function analyzeSpeech(answer: string): {
-  fillerCount: number;
-  wordCount: number;
-  clarity: number;
-} {
+function analyzeSpeech(answer: string): { fillerCount: number; wordCount: number; clarity: number } {
   const words = answer.trim().split(/\s+/).filter(Boolean);
-  const fillers = (
-    answer.match(/\b(um|uh|like|you know|basically|actually|literally|so yeah|i mean)\b/gi) || []
-  ).length;
-  const clarity = Math.max(30, 100 - fillers * 8);
+  const fillers = (answer.match(/\b(um|uh|like|you know|basically|actually|literally|so yeah|i mean)\b/gi) || []).length;
+  const clarity = Math.max(30, 100 - (fillers * 8));
   return { fillerCount: fillers, wordCount: words.length, clarity };
 }
 
-function analyzeTechnical(
-  answer: string,
-  allSkills: string[],
-): { skillsMentioned: string[]; depth: "shallow" | "moderate" | "deep"; score: number } {
-  const mentioned = allSkills.filter((s) => answer.toLowerCase().includes(s.toLowerCase()));
-  const hasExamples =
-    /for example|such as|instance|specifically|project|built|implemented|designed|developed|architecture|pattern|framework/i.test(
-      answer,
-    );
+function analyzeTechnical(answer: string, allSkills: string[]): { skillsMentioned: string[]; depth: "shallow" | "moderate" | "deep"; score: number } {
+  const mentioned = allSkills.filter(s => answer.toLowerCase().includes(s.toLowerCase()));
+  const hasExamples = /for example|such as|instance|specifically|project|built|implemented|designed|developed|architecture|pattern|framework/i.test(answer);
   const hasMetrics = /\d+/.test(answer);
   const wordCount = answer.trim().split(/\s+/).length;
 
@@ -56,30 +44,17 @@ function analyzeTechnical(
   return { skillsMentioned: mentioned, depth, score };
 }
 
-function extractFactsAndWeaknesses(answer: string): {
-  facts: string[];
-  weaknesses: string[];
-  evidence: string[];
-} {
+function extractFactsAndWeaknesses(answer: string): { facts: string[]; weaknesses: string[]; evidence: string[] } {
   const facts: string[] = [];
   const weaknesses: string[] = [];
   const evidence: string[] = [];
 
-  const sentences = answer
-    .split(/[.!?]+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 5);
+  const sentences = answer.split(/[.!?]+/).map(s => s.trim()).filter(s => s.length > 5);
   for (const s of sentences) {
-    if (
-      /i (built|led|designed|implemented|managed|created|migrated|optimized|scaled|reduced|improved)/i.test(
-        s,
-      )
-    ) {
+    if (/i (built|led|designed|implemented|managed|created|migrated|optimized|scaled|reduced|improved)/i.test(s)) {
       facts.push(s);
       evidence.push(`Action quote: "${s}"`);
-    } else if (
-      /i don'?t know|i am not sure|i haven'?t used|never worked with|not familiar|forgot/i.test(s)
-    ) {
+    } else if (/i don'?t know|i am not sure|i haven'?t used|never worked with|not familiar|forgot/i.test(s)) {
       weaknesses.push(s);
       evidence.push(`Hesitation/gap: "${s}"`);
     } else if (/\d+%|\d+ (years|months|users|requests|ms|servers|microservices)/i.test(s)) {
@@ -97,47 +72,24 @@ function extractFactsAndWeaknesses(answer: string): {
 
 function extractKnowledgeNodes(answer: string, turn: number): KnowledgeNode[] {
   const nodes: KnowledgeNode[] = [];
-  const compMatch = answer.match(
-    /\b(at|for|with|in) ([A-Z][a-zA-Z0-9]+(?:\s[A-Z][a-zA-Z0-9]+)?)\b/g,
-  );
+  const compMatch = answer.match(/\b(at|for|with|in) ([A-Z][a-zA-Z0-9]+(?:\s[A-Z][a-zA-Z0-9]+)?)\b/g);
   if (compMatch) {
     for (const m of compMatch) {
       const entity = m.replace(/^(at|for|with|in)\s+/i, "").trim();
-      if (
-        entity.length > 2 &&
-        ![
-          "The",
-          "An",
-          "My",
-          "Our",
-          "This",
-          "That",
-          "Some",
-          "Many",
-          "Any",
-          "All",
-          "Every",
-          "No",
-          "Yes",
-        ].includes(entity)
-      ) {
-        if (!nodes.some((n) => n.entity === entity)) {
+      if (entity.length > 2 && !["The", "An", "My", "Our", "This", "That", "Some", "Many", "Any", "All", "Every", "No", "Yes"].includes(entity)) {
+        if (!nodes.some(n => n.entity === entity)) {
           nodes.push({ entity, type: "company", connections: [], turn });
         }
       }
     }
   }
 
-  const projMatch = answer.match(
-    /\b(?:project|system|app|platform|service|module|pipeline|dashboard)\b[^.!?]*/gi,
-  );
+  const projMatch = answer.match(/\b(?:project|system|app|platform|service|module|pipeline|dashboard)\b[^.!?]*/gi);
   if (projMatch && projMatch[0].length > 5 && projMatch[0].length < 60) {
     nodes.push({ entity: projMatch[0].trim(), type: "project", connections: [], turn });
   }
 
-  const metricMatch = answer.match(
-    /\d+(?:%|x|ms|s|m|k|mb|gb|tb|users|requests|queries|seconds|minutes|hours|days|weeks|months|years)/gi,
-  );
+  const metricMatch = answer.match(/\d+(?:%|x|ms|s|m|k|mb|gb|tb|users|requests|queries|seconds|minutes|hours|days|weeks|months|years)/gi);
   if (metricMatch) {
     for (const m of metricMatch.slice(0, 3)) {
       nodes.push({ entity: m, type: "metric", connections: [], turn });
@@ -154,7 +106,7 @@ export function analyzeAnswer(
   stageName: string,
   currentDifficulty: DifficultyLevel,
   allSkills: string[],
-  structured?: StructuredLLMResponse,
+  structured?: StructuredLLMResponse
 ): { analysis: AnswerAnalysis; record: PerformanceRecord } {
   const speech = analyzeSpeech(answer);
   const technical = analyzeTechnical(answer, allSkills);
@@ -165,9 +117,7 @@ export function analyzeAnswer(
   if (speech.clarity < 50) finalScore = Math.max(1, finalScore - 1);
   if (fw.weaknesses.length > 0) finalScore = Math.max(1, finalScore - 2);
 
-  const confidence =
-    structured?.confidence ??
-    Math.min(1.0, Math.max(0.1, (speech.clarity / 100) * 0.5 + (finalScore / 10) * 0.5));
+  const confidence = structured?.confidence ?? Math.min(1.0, Math.max(0.1, (speech.clarity / 100) * 0.5 + (finalScore / 10) * 0.5));
 
   const analysis: AnswerAnalysis = {
     answerScore: finalScore,
@@ -177,7 +127,7 @@ export function analyzeAnswer(
     weaknessesDetected: fw.weaknesses,
     factsExtracted: fw.facts,
     knowledgeNodes: nodes,
-    evidenceStatements: fw.evidence,
+    evidenceStatements: fw.evidence
   };
 
   const record: PerformanceRecord = {
@@ -189,7 +139,7 @@ export function analyzeAnswer(
     skillsVerified: finalScore >= 6 ? technical.skillsMentioned : [],
     weaknessesFound: fw.weaknesses,
     answerDepth: technical.depth,
-    evidenceStatements: fw.evidence,
+    evidenceStatements: fw.evidence
   };
 
   return { analysis, record };
@@ -200,30 +150,16 @@ export function updateRuntimeWithAnswer(
   blueprint: InterviewBlueprint,
   answer: string,
   question: string,
-  structured?: StructuredLLMResponse,
+  structured?: StructuredLLMResponse
 ): { updatedRuntime: InterviewRuntime; analysis: AnswerAnalysis; record: PerformanceRecord } {
   const stageName = blueprint.stages[runtime.currentStageIndex]?.name || "General";
-  const allSkills = blueprint.skills.map((s) => s.name);
-  const { analysis, record } = analyzeAnswer(
-    answer,
-    question,
-    runtime.totalQuestionsAsked + 1,
-    stageName,
-    runtime.currentDifficulty,
-    allSkills,
-    structured,
-  );
+  const allSkills = blueprint.skills.map(s => s.name);
+  const { analysis, record } = analyzeAnswer(answer, question, runtime.totalQuestionsAsked + 1, stageName, runtime.currentDifficulty, allSkills, structured);
 
   const newSkills = { ...runtime.skills };
   for (const skill of analysis.skillsMentioned) {
     if (!newSkills[skill]) {
-      newSkills[skill] = {
-        confidence: 0,
-        verified: false,
-        evidence: [],
-        questionsAsked: 0,
-        coverage: 0,
-      };
+      newSkills[skill] = { confidence: 0, verified: false, evidence: [], questionsAsked: 0, coverage: 0 };
     }
     const rec = newSkills[skill];
     rec.questionsAsked += 1;
@@ -231,7 +167,7 @@ export function updateRuntimeWithAnswer(
       turn: record.turn,
       question,
       evidence: analysis.evidenceStatements[0] || answer.substring(0, 100),
-      score: analysis.answerScore,
+      score: analysis.answerScore
     });
     const avgScore = rec.evidence.reduce((s, e) => s + e.score, 0) / rec.evidence.length;
     rec.confidence = Math.min(1.0, avgScore / 10);
@@ -242,16 +178,14 @@ export function updateRuntimeWithAnswer(
   }
 
   // Update topic coverage
-  const newTopicCoverage = runtime.topicCoverage.map((tc) => {
-    if (
-      analysis.skillsMentioned.some((s) => s.toLowerCase() === tc.skill.toLowerCase()) ||
-      (structured?.skillTarget && structured.skillTarget.toLowerCase() === tc.skill.toLowerCase())
-    ) {
+  const newTopicCoverage = runtime.topicCoverage.map(tc => {
+    if (analysis.skillsMentioned.some(s => s.toLowerCase() === tc.skill.toLowerCase()) || 
+        (structured?.skillTarget && structured.skillTarget.toLowerCase() === tc.skill.toLowerCase())) {
       return {
         ...tc,
         covered: true,
         score: Math.max(tc.score, analysis.answerScore),
-        turn: record.turn,
+        turn: record.turn
       };
     }
     return tc;
@@ -260,7 +194,7 @@ export function updateRuntimeWithAnswer(
   // Update knowledge graph
   const newKG = [...runtime.knowledgeGraph];
   for (const node of analysis.knowledgeNodes) {
-    if (!newKG.some((n) => n.entity.toLowerCase() === node.entity.toLowerCase())) {
+    if (!newKG.some(n => n.entity.toLowerCase() === node.entity.toLowerCase())) {
       newKG.push(node);
     }
   }
@@ -271,7 +205,7 @@ export function updateRuntimeWithAnswer(
       return {
         ...s,
         questionsAsked: s.questionsAsked + 1,
-        skillsVerified: Array.from(new Set([...s.skillsVerified, ...record.skillsVerified])),
+        skillsVerified: Array.from(new Set([...s.skillsVerified, ...record.skillsVerified]))
       };
     }
     return s;
@@ -280,11 +214,9 @@ export function updateRuntimeWithAnswer(
   // Check stress signals
   let stressCounter = runtime.stressCounter || 0;
   const speech = analyzeSpeech(answer);
-  if (
-    speech.wordCount < ENGINE_CONFIG.stress.shortAnswerWordLimit ||
-    speech.fillerCount > ENGINE_CONFIG.stress.maxFillersAllowed ||
-    analysis.weaknessesDetected.length > 0
-  ) {
+  if (speech.wordCount < ENGINE_CONFIG.stress.shortAnswerWordLimit ||
+      speech.fillerCount > ENGINE_CONFIG.stress.maxFillersAllowed ||
+      analysis.weaknessesDetected.length > 0) {
     stressCounter += 1;
   } else {
     stressCounter = Math.max(0, stressCounter - 1);
@@ -298,13 +230,11 @@ export function updateRuntimeWithAnswer(
     stages: newStages,
     totalQuestionsAsked: runtime.totalQuestionsAsked + 1,
     performanceHistory: [...runtime.performanceHistory, record],
-    stressCounter,
+    stressCounter
   };
 
   if (stressCounter >= ENGINE_CONFIG.stress.triggerCounterLimit) {
-    console.warn(
-      `[PerformanceEvaluator] Candidate stress triggered (counter=${stressCounter}). Downgrading difficulty.`,
-    );
+    console.warn(`[PerformanceEvaluator] Candidate stress triggered (counter=${stressCounter}). Downgrading difficulty.`);
     updatedRuntime = applyStressDowngrade(updatedRuntime);
   }
 

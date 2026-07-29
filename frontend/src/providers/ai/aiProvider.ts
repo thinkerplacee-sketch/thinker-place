@@ -34,16 +34,8 @@ export interface AssessmentEvaluationResult {
 
 export interface AIProvider {
   parseResume(resumeText: string, jobRequirements: string): Promise<ResumeParseResult>;
-  generateAssessment(
-    jobRole: string,
-    jobRequirements: string,
-    candidateSkills: string,
-  ): Promise<GeneratedQuestion[]>;
-  evaluateAssessment(
-    questionText: string,
-    criteria: string,
-    candidateAnswer: string,
-  ): Promise<AssessmentEvaluationResult>;
+  generateAssessment(jobRole: string, jobRequirements: string, candidateSkills: string): Promise<GeneratedQuestion[]>;
+  evaluateAssessment(questionText: string, criteria: string, candidateAnswer: string): Promise<AssessmentEvaluationResult>;
 }
 
 export class AIProviderFactory {

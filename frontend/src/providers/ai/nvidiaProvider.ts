@@ -1,41 +1,35 @@
 // src/providers/ai/nvidiaProvider.ts
-import {
-  AIProvider,
-  ResumeParseResult,
-  GeneratedQuestion,
-  AssessmentEvaluationResult,
-} from "./aiProvider";
+import { AIProvider, ResumeParseResult, GeneratedQuestion, AssessmentEvaluationResult } from "./aiProvider";
 
 import { createServerFn } from "@tanstack/react-start";
 
 const callNvidiaProviderServer = createServerFn({ method: "POST" })
-  .validator((data: { apiKey: string; prompt: string; model: string }) => data)
+  .validator((data: { apiKey: string, prompt: string, model: string }) => data)
   .handler(async ({ data }) => {
     const { apiKey, prompt, model } = data;
     const url = "https://integrate.api.nvidia.com/v1/chat/completions";
     const response = await fetch(url, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
         model: model,
         messages: [
           {
             role: "system",
-            content:
-              "You are an enterprise AI assistant specialized in HR recruitment, resume parsing, assessment generation, and candidate answer evaluation. You MUST return strictly valid JSON when requested.",
+            content: "You are an enterprise AI assistant specialized in HR recruitment, resume parsing, assessment generation, and candidate answer evaluation. You MUST return strictly valid JSON when requested."
           },
           {
             role: "user",
-            content: prompt,
-          },
+            content: prompt
+          }
         ],
         temperature: 0.2,
         top_p: 0.95,
-        max_tokens: 4096,
-      }),
+        max_tokens: 4096
+      })
     });
 
     if (!response.ok) {
@@ -48,16 +42,13 @@ const callNvidiaProviderServer = createServerFn({ method: "POST" })
   });
 
 export class NvidiaProvider implements AIProvider {
-  private apiKey: string =
-    import.meta.env.VITE_NVIDIA_API_KEY ||
-    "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";
+  private apiKey: string = import.meta.env.VITE_NVIDIA_API_KEY || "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";
   private model: string = "nvidia/nemotron-3-ultra-550b-a55b";
 
   private async callNemotron(prompt: string): Promise<string> {
     try {
-      return await callNvidiaProviderServer({
-        data: { apiKey: this.apiKey, prompt, model: this.model },
-      });
+      console.log(`[NVIDIA AI Provider] Requesting ${this.model} via server...`);
+      return await callNvidiaProviderServer({ data: { apiKey: this.apiKey, prompt, model: this.model } });
     } catch (err) {
       console.error("[NVIDIA AI] Network or API error:", err);
       throw err;
@@ -86,10 +77,7 @@ ${resumeText.substring(0, 12000)}`;
 
     try {
       const rawResponse = await this.callNemotron(prompt);
-      const cleaned = rawResponse
-        .replace(/```json/gi, "")
-        .replace(/```/g, "")
-        .trim();
+      const cleaned = rawResponse.replace(/```json/gi, "").replace(/```/g, "").trim();
       return JSON.parse(cleaned) as ResumeParseResult;
     } catch (e) {
       console.warn("[NVIDIA AI] Resume parse fallback to local parser:", e);
@@ -98,11 +86,7 @@ ${resumeText.substring(0, 12000)}`;
     }
   }
 
-  async generateAssessment(
-    jobRole: string,
-    jobRequirements: string,
-    candidateSkills: string,
-  ): Promise<GeneratedQuestion[]> {
+  async generateAssessment(jobRole: string, jobRequirements: string, candidateSkills: string): Promise<GeneratedQuestion[]> {
     const prompt = `Generate 5 high-quality technical assessment questions for position "${jobRole}".
 Requirements: ${jobRequirements}
 Candidate Skills: ${candidateSkills}
@@ -120,10 +104,7 @@ STRICTLY return ONLY a valid JSON array matching this schema:
 
     try {
       const rawResponse = await this.callNemotron(prompt);
-      const cleaned = rawResponse
-        .replace(/```json/gi, "")
-        .replace(/```/g, "")
-        .trim();
+      const cleaned = rawResponse.replace(/```json/gi, "").replace(/```/g, "").trim();
       return JSON.parse(cleaned) as GeneratedQuestion[];
     } catch (e) {
       console.warn("[NVIDIA AI] Generate assessment fallback to local parser:", e);
@@ -132,11 +113,7 @@ STRICTLY return ONLY a valid JSON array matching this schema:
     }
   }
 
-  async evaluateAssessment(
-    questionText: string,
-    criteria: string,
-    candidateAnswer: string,
-  ): Promise<AssessmentEvaluationResult> {
+  async evaluateAssessment(questionText: string, criteria: string, candidateAnswer: string): Promise<AssessmentEvaluationResult> {
     const prompt = `Evaluate the candidate's answer for the technical assessment question.
 Question: ${questionText}
 Expected Criteria: ${criteria}
@@ -153,10 +130,7 @@ STRICTLY return ONLY a valid JSON object matching this schema:
 
     try {
       const rawResponse = await this.callNemotron(prompt);
-      const cleaned = rawResponse
-        .replace(/```json/gi, "")
-        .replace(/```/g, "")
-        .trim();
+      const cleaned = rawResponse.replace(/```json/gi, "").replace(/```/g, "").trim();
       return JSON.parse(cleaned) as AssessmentEvaluationResult;
     } catch (e) {
       console.warn("[NVIDIA AI] Evaluate assessment fallback to local parser:", e);

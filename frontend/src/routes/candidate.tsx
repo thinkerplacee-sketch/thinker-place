@@ -9,14 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
-  Sparkles,
-  Mail,
-  Lock,
-  User,
-  ArrowLeft,
-  CheckCircle2,
-  AlertCircle,
-  ArrowRight,
+  Sparkles, Mail, Lock, User, ArrowLeft, CheckCircle2, AlertCircle, ArrowRight
 } from "lucide-react";
 
 type CandidateSearch = {
@@ -48,7 +41,7 @@ function CandidatePortal() {
   const [signupEmail, setSignupEmail] = React.useState("");
   const [signupPassword, setSignupPassword] = React.useState("");
   const [signupConfirmPassword, setSignupConfirmPassword] = React.useState("");
-
+  
   // Step 2 Fields
   const [signupStep, setSignupStep] = React.useState(1);
   const [signupPhone, setSignupPhone] = React.useState("");
@@ -71,16 +64,14 @@ function CandidatePortal() {
       setLoading(false);
     });
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === "SIGNED_OUT") {
         setIsLoggedIn(false);
         setCurrentUser(null);
         setLoading(false);
         return;
       }
-
+      
       if (session?.user) {
         const profile = await authService.getCurrentSessionProfile();
         if (profile && profile.role === "candidate") {
@@ -117,6 +108,16 @@ function CandidatePortal() {
     };
   }, []);
 
+  const navigateToRedirect = (url: string) => {
+    if (url.includes("?")) {
+      const [pathname, searchStr] = url.split("?");
+      const searchParams = Object.fromEntries(new URLSearchParams(searchStr));
+      router.navigate({ to: pathname as any, search: searchParams as any });
+    } else {
+      router.navigate({ to: url as any });
+    }
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -133,7 +134,7 @@ function CandidatePortal() {
       setCurrentUser(profile);
       setSuccess("Logged in successfully!");
       if (redirectUrl) {
-        router.navigate({ to: redirectUrl });
+        navigateToRedirect(redirectUrl);
       }
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred.");
@@ -150,7 +151,7 @@ function CandidatePortal() {
         setCurrentUser(profile);
         setSuccess("Logged in with Google successfully!");
         if (redirectUrl) {
-          router.navigate({ to: redirectUrl });
+          navigateToRedirect(redirectUrl);
         }
       }
     } catch (err: any) {
@@ -168,7 +169,7 @@ function CandidatePortal() {
         setCurrentUser(profile);
         setSuccess("Logged in with LinkedIn successfully!");
         if (redirectUrl) {
-          router.navigate({ to: redirectUrl });
+          navigateToRedirect(redirectUrl);
         }
       }
     } catch (err: any) {
@@ -196,7 +197,7 @@ function CandidatePortal() {
 
     try {
       await authService.signUp(signupEmail, signupPassword, signupName, "candidate");
-
+      
       // Auto login candidate
       try {
         const profile = await authService.signIn(signupEmail, signupPassword);
@@ -204,7 +205,7 @@ function CandidatePortal() {
         setCurrentUser(profile);
         setSuccess("Candidate account created and logged in!");
         if (redirectUrl) {
-          router.navigate({ to: redirectUrl });
+          navigateToRedirect(redirectUrl);
         }
       } catch (loginErr) {
         setSuccess("Registration successful! Please sign in.");
@@ -243,13 +244,9 @@ function CandidatePortal() {
           {/* Left Side: Candidate branding */}
           <div className="relative hidden md:flex flex-col justify-between p-8 text-primary-foreground bg-gradient-to-br from-primary via-purple-accent to-purple-accent/80 overflow-hidden">
             <div className="absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white via-transparent to-transparent" />
-
+            
             <div className="flex items-center gap-3 relative z-10 bg-white/90 p-2.5 rounded-2xl w-fit shadow-soft">
-              <img
-                src="/logo.png"
-                alt="THINKER PLACE Logo"
-                className="h-10 w-auto object-contain"
-              />
+              <img src="/logo.png" alt="THINKER PLACE Logo" className="h-10 w-auto object-contain" />
             </div>
 
             <div className="relative z-10 my-8">
@@ -260,8 +257,7 @@ function CandidatePortal() {
                 Unlock opportunities and fast-track your application.
               </h2>
               <p className="mt-4 text-sm opacity-80">
-                Create a candidate profile, track applications in real-time, take assessments, and
-                schedule interviews with our recruitment team.
+                Create a candidate profile, track applications in real-time, take assessments, and schedule interviews with our recruitment team.
               </p>
             </div>
 
@@ -295,20 +291,14 @@ function CandidatePortal() {
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid grid-cols-2 mb-6 w-full rounded-xl p-1 bg-muted">
-                <TabsTrigger value="login" className="rounded-lg py-2">
-                  Sign In
-                </TabsTrigger>
-                <TabsTrigger value="signup" className="rounded-lg py-2">
-                  Sign Up
-                </TabsTrigger>
+                <TabsTrigger value="login" className="rounded-lg py-2">Sign In</TabsTrigger>
+                <TabsTrigger value="signup" className="rounded-lg py-2">Sign Up</TabsTrigger>
               </TabsList>
 
               <TabsContent value="login">
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                      Email Address
-                    </label>
+                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Email Address</label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
@@ -323,12 +313,8 @@ function CandidatePortal() {
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                        Password
-                      </label>
-                      <a href="#" className="text-xs text-primary font-semibold hover:underline">
-                        Forgot password?
-                      </a>
+                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Password</label>
+                      <a href="#" className="text-xs text-primary font-semibold hover:underline">Forgot password?</a>
                     </div>
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -342,10 +328,7 @@ function CandidatePortal() {
                     </div>
                   </div>
 
-                  <Button
-                    type="submit"
-                    className="w-full h-11 rounded-xl font-semibold gap-2 mt-2 shadow-soft"
-                  >
+                  <Button type="submit" className="w-full h-11 rounded-xl font-semibold gap-2 mt-2 shadow-soft">
                     Sign In
                   </Button>
                 </form>
@@ -355,9 +338,7 @@ function CandidatePortal() {
                     <span className="w-full border-t border-border" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground font-semibold">
-                      Or continue with
-                    </span>
+                    <span className="bg-card px-2 text-muted-foreground font-semibold">Or continue with</span>
                   </div>
                 </div>
 
@@ -368,7 +349,7 @@ function CandidatePortal() {
                     onClick={handleGoogleLogin}
                     className="w-full h-11 rounded-xl font-semibold gap-2 border-border shadow-soft bg-background hover:bg-muted/50"
                   >
-                    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
+                    <svg className="h-4 w-4" viewBox="0 0 24 24">
                       <path
                         fill="#4285F4"
                         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -388,18 +369,15 @@ function CandidatePortal() {
                     </svg>
                     Google
                   </Button>
+
                   <Button
                     type="button"
                     variant="outline"
                     onClick={handleLinkedInLogin}
                     className="w-full h-11 rounded-xl font-semibold gap-2 border-border shadow-soft bg-background hover:bg-muted/50"
                   >
-                    <svg
-                      className="h-4 w-4 shrink-0 text-[#0A66C2]"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                    <svg className="h-4 w-4 fill-[#0A66C2]" viewBox="0 0 24 24">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
                     </svg>
                     LinkedIn
                   </Button>
@@ -409,9 +387,7 @@ function CandidatePortal() {
               <TabsContent value="signup">
                 <form onSubmit={handleSignup} className="space-y-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                      Full Name
-                    </label>
+                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Full Name</label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
@@ -425,9 +401,7 @@ function CandidatePortal() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                      Email Address
-                    </label>
+                    <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Email Address</label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
@@ -442,9 +416,7 @@ function CandidatePortal() {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                        Password
-                      </label>
+                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Password</label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
@@ -458,9 +430,7 @@ function CandidatePortal() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                        Confirm
-                      </label>
+                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Confirm</label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
@@ -474,10 +444,7 @@ function CandidatePortal() {
                     </div>
                   </div>
 
-                  <Button
-                    type="submit"
-                    className="w-full h-11 rounded-xl font-semibold gap-2 mt-3 shadow-soft"
-                  >
+                  <Button type="submit" className="w-full h-11 rounded-xl font-semibold gap-2 mt-3 shadow-soft">
                     Complete & Create Account <ArrowRight className="h-4 w-4" />
                   </Button>
                 </form>
@@ -487,9 +454,7 @@ function CandidatePortal() {
                     <span className="w-full border-t border-border" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground font-semibold">
-                      Or continue with
-                    </span>
+                    <span className="bg-card px-2 text-muted-foreground font-semibold">Or continue with</span>
                   </div>
                 </div>
 
@@ -500,7 +465,7 @@ function CandidatePortal() {
                     onClick={handleGoogleLogin}
                     className="w-full h-11 rounded-xl font-semibold gap-2 border-border shadow-soft bg-background hover:bg-muted/50"
                   >
-                    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
+                    <svg className="h-4 w-4" viewBox="0 0 24 24">
                       <path
                         fill="#4285F4"
                         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -520,18 +485,15 @@ function CandidatePortal() {
                     </svg>
                     Google
                   </Button>
+
                   <Button
                     type="button"
                     variant="outline"
                     onClick={handleLinkedInLogin}
                     className="w-full h-11 rounded-xl font-semibold gap-2 border-border shadow-soft bg-background hover:bg-muted/50"
                   >
-                    <svg
-                      className="h-4 w-4 shrink-0 text-[#0A66C2]"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                    <svg className="h-4 w-4 fill-[#0A66C2]" viewBox="0 0 24 24">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
                     </svg>
                     LinkedIn
                   </Button>
@@ -550,3 +512,4 @@ function CandidatePortal() {
     </CandidateLayout>
   );
 }
+

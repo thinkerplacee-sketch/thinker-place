@@ -5,11 +5,7 @@ import { authService } from "@/services/authService";
 export function useAuth() {
   const queryClient = useQueryClient();
 
-  const {
-    data: user,
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: user, isLoading, error } = useQuery({
     queryKey: ["currentUser"],
     queryFn: () => authService.getCurrentSessionProfile(),
     staleTime: 1000 * 60 * 5, // 5 minutes cache stale duration
@@ -24,17 +20,8 @@ export function useAuth() {
   });
 
   const signupMutation = useMutation({
-    mutationFn: ({
-      email,
-      password,
-      name,
-      role,
-    }: {
-      email: string;
-      password: string;
-      name: string;
-      role?: "admin" | "candidate";
-    }) => authService.signUp(email, password, name, role),
+    mutationFn: ({ email, password, name, role }: { email: string; password: string; name: string; role?: "admin" | "candidate" }) =>
+      authService.signUp(email, password, name, role),
   });
 
   const logoutMutation = useMutation({

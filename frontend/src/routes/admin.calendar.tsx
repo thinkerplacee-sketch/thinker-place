@@ -21,7 +21,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar, ShieldAlert, Plus, Clock, MapPin, Sparkles, HelpCircle } from "lucide-react";
+import {
+  Calendar, ShieldAlert, Plus, Clock, MapPin, Sparkles, HelpCircle
+} from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/calendar")({
@@ -115,12 +117,7 @@ function AdminCalendar() {
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="font-bold text-base">
-              Agenda for{" "}
-              {selectedDate?.toLocaleDateString(undefined, {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
+              Agenda for {selectedDate?.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}
             </h3>
             <Badge className="bg-primary/10 text-primary border-transparent rounded-full font-bold">
               {filteredEvents.length} Events
@@ -145,54 +142,29 @@ function AdminCalendar() {
                 </div>
                 <div className="space-y-1">
                   <h4 className="font-semibold text-xs text-foreground">No events scheduled</h4>
-                  <p className="text-[11px] text-muted-foreground">
-                    Create a booking slot or select another date.
-                  </p>
+                  <p className="text-[11px] text-muted-foreground">Create a booking slot or select another date.</p>
                 </div>
               </div>
             ) : (
               filteredEvents.map((ev) => (
-                <div
-                  key={ev.id || Math.random()}
-                  className="p-4 bg-card border border-border rounded-[1.5rem] shadow-soft flex items-start gap-4"
-                >
+                <div key={ev.id || Math.random()} className="p-4 bg-card border border-border rounded-[1.5rem] shadow-soft flex items-start gap-4">
                   <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary grid place-items-center shrink-0">
                     <Clock className="h-5 w-5" />
                   </div>
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-sm text-foreground truncate">{ev.title}</span>
-                      <Badge
-                        className={`rounded-full px-2 py-0.5 border-transparent font-bold text-[9px] uppercase ${
-                          ev.event_type === "interview"
-                            ? "bg-success/15 text-success"
-                            : ev.event_type === "assessment"
-                              ? "bg-info/15 text-info"
-                              : "bg-warning/15 text-warning"
-                        }`}
-                      >
+                      <Badge className={`rounded-full px-2 py-0.5 border-transparent font-bold text-[9px] uppercase ${
+                        ev.event_type === "interview" ? "bg-success/15 text-success" : ev.event_type === "assessment" ? "bg-info/15 text-info" : "bg-warning/15 text-warning"
+                      }`}>
                         {ev.event_type}
                       </Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-                      {ev.description}
-                    </p>
+                    <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">{ev.description}</p>
                     <div className="text-[10px] text-muted-foreground font-semibold flex items-center gap-2 pt-1">
-                      <span>
-                        Start:{" "}
-                        {new Date(ev.start_at).toLocaleTimeString(undefined, {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
+                      <span>Start: {new Date(ev.start_at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span>
                       <span>•</span>
-                      <span>
-                        End:{" "}
-                        {new Date(ev.end_at).toLocaleTimeString(undefined, {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
+                      <span>End: {new Date(ev.end_at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}</span>
                     </div>
                   </div>
                 </div>
@@ -212,12 +184,7 @@ function AdminCalendar() {
           </DialogHeader>
           <form onSubmit={handleCreateSubmit} className="space-y-4 pt-2">
             <div className="space-y-1.5">
-              <Label
-                htmlFor="title"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Event Title
-              </Label>
+              <Label htmlFor="title" className="font-semibold text-xs text-muted-foreground uppercase">Event Title</Label>
               <Input
                 id="title"
                 required
@@ -229,12 +196,7 @@ function AdminCalendar() {
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="type"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Event Category
-              </Label>
+              <Label htmlFor="type" className="font-semibold text-xs text-muted-foreground uppercase">Event Category</Label>
               <Select value={eventType} onValueChange={(val: any) => setEventType(val)}>
                 <SelectTrigger id="type" className="rounded-xl border-border bg-muted/20">
                   <SelectValue />
@@ -249,12 +211,7 @@ function AdminCalendar() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label
-                  htmlFor="start"
-                  className="font-semibold text-xs text-muted-foreground uppercase"
-                >
-                  Start Date & Time
-                </Label>
+                <Label htmlFor="start" className="font-semibold text-xs text-muted-foreground uppercase">Start Date & Time</Label>
                 <Input
                   id="start"
                   type="datetime-local"
@@ -265,12 +222,7 @@ function AdminCalendar() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label
-                  htmlFor="end"
-                  className="font-semibold text-xs text-muted-foreground uppercase"
-                >
-                  End Date & Time
-                </Label>
+                <Label htmlFor="end" className="font-semibold text-xs text-muted-foreground uppercase">End Date & Time</Label>
                 <Input
                   id="end"
                   type="datetime-local"
@@ -283,12 +235,7 @@ function AdminCalendar() {
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="desc"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Description / Details
-              </Label>
+              <Label htmlFor="desc" className="font-semibold text-xs text-muted-foreground uppercase">Description / Details</Label>
               <Textarea
                 id="desc"
                 placeholder="Details of calendar block or interviewers..."
@@ -299,12 +246,7 @@ function AdminCalendar() {
             </div>
 
             <DialogFooter className="pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setCreateOpen(false)}
-                className="rounded-xl flex-1"
-              >
+              <Button type="button" variant="outline" onClick={() => setCreateOpen(false)} className="rounded-xl flex-1">
                 Cancel
               </Button>
               <Button type="submit" className="rounded-xl flex-1 shadow-soft">

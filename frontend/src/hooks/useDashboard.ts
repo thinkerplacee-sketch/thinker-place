@@ -7,7 +7,6 @@ export function useDashboard() {
   useRealtimeSubscription("jobs", ["adminDashboardData"]);
   useRealtimeSubscription("applications", ["adminDashboardData"]);
   useRealtimeSubscription("interviews", ["adminDashboardData"]);
-  useRealtimeSubscription("audit_logs", ["adminDashboardData"]);
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["adminDashboardData"],

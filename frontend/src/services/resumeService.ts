@@ -3,8 +3,10 @@ import { supabase } from "@/lib/supabaseClient";
 import { storageService } from "./storageService";
 import { ApiError } from "@/utils/errors";
 import { auditService } from "./auditService";
+import { backgroundQueue } from "@/utils/backgroundQueue";
 import { resumeAIService } from "./resumeAIService";
 import { extractTextFromFile } from "@/utils/fileParser";
+import { isPlaceholderMode, localDB } from "./localDatabase";
 
 export interface ResumeData {
   id: string;
@@ -16,6 +18,12 @@ export interface ResumeData {
 
 export const resumeService = {
   async getResumeByApplicationId(applicationId: string): Promise<ResumeData | null> {
+    if (isPlaceholderMode()) {
+      const resumes = localDB.getTable("thinker_place_resumes");
+      const resume = resumes.find((r: any) => r.application_id === applicationId);
+      return resume || null;
+    }
+
     const { data, error } = await supabase
       .from("resumes")
       .select("*")
@@ -42,7 +50,7 @@ export const resumeService = {
           // remove data:application/pdf;base64, prefix
           resolve(result.split(",")[1]);
         };
-        reader.onerror = (error) => reject(error);
+        reader.onerror = error => reject(error);
       });
 
       try {
@@ -51,8 +59,8 @@ export const resumeService = {
           body: JSON.stringify({
             fileName: `${applicationId}_${file.name}`,
             mimeType: file.type,
-            base64Data,
-          }),
+            base64Data
+          })
         });
         const json = await res.json();
         if (json.success) {
@@ -80,65 +88,81 @@ export const resumeService = {
 
     let savedResume: ResumeData;
 
-    // 2. Register or update in database
-    const { data: existing } = await supabase
-      .from("resumes")
-      .select("id, file_path")
-      .eq("application_id", applicationId)
-      .maybeSingle();
+    if (isPlaceholderMode()) {
+      const resumes = localDB.getTable("thinker_place_resumes");
+      const existingIndex = resumes.findIndex((r: any) => r.application_id === applicationId);
 
-    if (existing) {
-      const { data, error: updateError } = await supabase
-        .from("resumes")
-        .update({ file_path: filePath, parsed_text: parsedText })
-        .eq("id", existing.id)
-        .select()
-        .single();
+      const record: ResumeData = {
+        id: existingIndex !== -1 ? resumes[existingIndex].id : "res-" + Math.random().toString(36).substring(7),
+        application_id: applicationId,
+        file_path: filePath,
+        parsed_text: parsedText,
+        created_at: new Date().toISOString()
+      };
 
-      if (updateError || !data) {
-        throw new ApiError(updateError?.message || "Could not update database record.");
+      if (existingIndex !== -1) {
+        resumes[existingIndex] = record;
+      } else {
+        resumes.push(record);
       }
-      savedResume = data as ResumeData;
+      localDB.saveTable("thinker_place_resumes", resumes);
+      savedResume = record;
     } else {
-      const { data, error: insertError } = await supabase
+      // 2. Register or update in database
+      const { data: existing } = await supabase
         .from("resumes")
-        .insert([
-          {
+        .select("id, file_path")
+        .eq("application_id", applicationId)
+        .maybeSingle();
+
+      if (existing) {
+        const { data, error: updateError } = await supabase
+          .from("resumes")
+          .update({ file_path: filePath, parsed_text: parsedText })
+          .eq("id", existing.id)
+          .select()
+          .single();
+
+        if (updateError || !data) {
+          throw new ApiError(updateError?.message || "Could not update database record.");
+        }
+        savedResume = data as ResumeData;
+      } else {
+        const { data, error: insertError } = await supabase
+          .from("resumes")
+          .insert([{
             application_id: applicationId,
             file_path: filePath,
-            parsed_text: parsedText,
-          },
-        ])
-        .select()
-        .single();
+            parsed_text: parsedText
+          }])
+          .select()
+          .single();
 
-      if (insertError || !data) {
-        throw new ApiError(insertError?.message || "Could not create database record.");
+        if (insertError || !data) {
+          throw new ApiError(insertError?.message || "Could not create database record.");
+        }
+        savedResume = data as ResumeData;
       }
-      savedResume = data as ResumeData;
     }
 
     // Trigger Audit Log
-    try {
-      await auditService.logAction("Resume Upload", {
-        applicationId,
-        fileName: file.name,
-        resumeId: savedResume.id,
-      });
-    } catch (e) {
-      console.warn("Audit Log Failed", e);
-    }
+    await auditService.logAction("Resume Upload", { applicationId, fileName: file.name, resumeId: savedResume.id });
 
     // 3. Auto AI Scanning
     try {
       let jobId = "";
-      const { data: app } = await supabase
-        .from("applications")
-        .select("job_id")
-        .eq("id", applicationId)
-        .single();
-
-      if (app) jobId = app.job_id;
+      if (isPlaceholderMode()) {
+        const apps = localDB.getTable("thinker_place_applications");
+        const app = apps.find((a: any) => a.id === applicationId);
+        if (app) jobId = app.job_id;
+      } else {
+        const { data: app } = await supabase
+          .from("applications")
+          .select("job_id")
+          .eq("id", applicationId)
+          .single();
+        if (app) jobId = app.job_id;
+      }
 
       if (jobId) {
         await resumeAIService.analyzeResume(savedResume.id, jobId);
@@ -166,18 +190,17 @@ export const resumeService = {
     }
 
     // Remove from database
-    const { error: dbError } = await supabase.from("resumes").delete().eq("id", resume.id);
+    const { error: dbError } = await supabase
+      .from("resumes")
+      .delete()
+      .eq("id", resume.id);
 
     if (dbError) {
       throw new ApiError(dbError.message);
     }
 
     // Trigger Audit Log
-    try {
-      await auditService.logAction("Resume Deletion", { applicationId, resumeId: resume.id });
-    } catch (e) {
-      console.warn("Audit Log Failed", e);
-    }
-  },
+    await auditService.logAction("Resume Deletion", { applicationId, resumeId: resume.id });
+  }
 };
 export default resumeService;

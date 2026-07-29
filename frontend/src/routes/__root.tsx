@@ -78,18 +78,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "THINKER PLACE — AI-Powered Recruitment Platform" },
-      {
-        name: "description",
-        content:
-          "Modern AI-powered HR recruitment platform for candidates, recruiters, and hiring teams.",
-      },
+      { name: "description", content: "Modern AI-powered HR recruitment platform for candidates, recruiters, and hiring teams." },
       { name: "author", content: "THINKER PLACE" },
       { property: "og:title", content: "THINKER PLACE — AI-Powered Recruitment Platform" },
-      {
-        property: "og:description",
-        content:
-          "Modern AI-powered HR recruitment platform for candidates, recruiters, and hiring teams.",
-      },
+      { property: "og:description", content: "Modern AI-powered HR recruitment platform for candidates, recruiters, and hiring teams." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -102,10 +94,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/logo.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-      },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" },
     ],
   }),
   shellComponent: RootShell,

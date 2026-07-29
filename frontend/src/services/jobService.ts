@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { JobStatusType } from "@/constants";
 import { ValidationError, ApiError } from "@/utils/errors";
 import { auditService } from "./auditService";
+import { isPlaceholderMode, localDB } from "./localDatabase";
 
 export interface JobData {
   id?: string;
@@ -22,6 +23,22 @@ export interface JobData {
 
 export const jobService = {
   async getJobs(filters?: { status?: JobStatusType; search?: string }): Promise<JobData[]> {
+    if (isPlaceholderMode()) {
+      let list = localDB.getTable("thinker_place_jobs");
+      if (filters?.status) {
+        list = list.filter((j) => j.status === filters.status);
+      }
+      if (filters?.search) {
+        const queryStr = filters.search.toLowerCase();
+        list = list.filter(
+          (j) =>
+            j.title.toLowerCase().includes(queryStr) ||
+            j.department.toLowerCase().includes(queryStr)
+        );
+      }
+      return list;
+    }
+
     let query = supabase.from("jobs").select("*");
 
     if (filters?.status) {
@@ -39,7 +56,18 @@ export const jobService = {
   },
 
   async getJobById(id: string): Promise<JobData> {
-    const { data, error } = await supabase.from("jobs").select("*").eq("id", id).single();
+    if (isPlaceholderMode()) {
+      const list = localDB.getTable("thinker_place_jobs");
+      const job = list.find((j) => j.id === id);
+      if (!job) throw new ApiError("Job posting not found.");
+      return job;
+    }
+
+    const { data, error } = await supabase
+      .from("jobs")
+      .select("*")
+      .eq("id", id)
+      .single();
 
     if (error || !data) {
       throw new ApiError(error?.message || "Job posting not found.");
@@ -56,7 +84,7 @@ export const jobService = {
     if (!job.experience_level?.trim()) errors.experience_level = "Experience level is required.";
     if (!job.description?.trim()) errors.description = "Job Description is required.";
     if (!job.requirements?.trim()) errors.requirements = "Requirements are required.";
-
+    
     if (job.deadline) {
       const deadlineDate = new Date(job.deadline);
       if (deadlineDate.getTime() < Date.now()) {
@@ -72,7 +100,27 @@ export const jobService = {
   async createJob(job: Omit<JobData, "id" | "created_at" | "updated_at">): Promise<JobData> {
     this.validateJob(job);
 
-    const { data, error } = await supabase.from("jobs").insert([job]).select().single();
+    if (isPlaceholderMode()) {
+      const list = localDB.getTable("thinker_place_jobs");
+      const newJob: JobData = {
+        ...job,
+        id: "job-" + Math.random().toString(36).substring(7),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      list.push(newJob);
+      localDB.saveTable("thinker_place_jobs", list);
+
+      const action = job.status === "Published" ? "Publish Job" : "Create Job";
+      await auditService.logAction(action, { jobId: newJob.id, title: newJob.title });
+      return newJob;
+    }
+
+    const { data, error } = await supabase
+      .from("jobs")
+      .insert([job])
+      .select()
+      .single();
 
     if (error || !data) {
       throw new ApiError(error?.message || "Could not create job posting.");
@@ -86,9 +134,38 @@ export const jobService = {
   },
 
   async updateJob(id: string, job: Partial<JobData>): Promise<JobData> {
+    if (isPlaceholderMode()) {
+      const list = localDB.getTable("thinker_place_jobs");
+      const index = list.findIndex((j) => j.id === id);
+      if (index === -1) throw new ApiError("Job posting not found.");
+
+      const currentJob = list[index];
+      const updatedJob = {
+        ...currentJob,
+        ...job,
+        updated_at: new Date().toISOString(),
+      };
+      
+      const { id: _, created_at: __, updated_at: ___, ...validData } = updatedJob;
+      this.validateJob(validData);
+
+      list[index] = updatedJob;
+      localDB.saveTable("thinker_place_jobs", list);
+
+      const action = job.status === "Closed" ? "Close Job" : "Update Job";
+      await auditService.logAction(action, {
+        jobId: id,
+        oldStatus: currentJob.status,
+        newStatus: updatedJob.status,
+        title: updatedJob.title
+      });
+
+      return updatedJob;
+    }
+
     const currentJob = await this.getJobById(id);
     const updated = { ...currentJob, ...job };
-
+    
     // Omit readonly DB columns from validation and update
     const { id: _, created_at: __, updated_at: ___, ...validData } = updated;
     this.validateJob(validData);
@@ -110,16 +187,31 @@ export const jobService = {
       jobId: id,
       oldStatus: currentJob.status,
       newStatus: data.status,
-      title: data.title,
+      title: data.title
     });
 
     return data as JobData;
   },
 
   async deleteJob(id: string): Promise<void> {
-    const currentJob = await this.getJobById(id);
+    if (isPlaceholderMode()) {
+      const list = localDB.getTable("thinker_place_jobs");
+      const job = list.find((j) => j.id === id);
+      if (!job) throw new ApiError("Job posting not found.");
 
-    const { error } = await supabase.from("jobs").delete().eq("id", id);
+      const filtered = list.filter((j) => j.id !== id);
+      localDB.saveTable("thinker_place_jobs", filtered);
+
+      await auditService.logAction("Delete Job", { jobId: id, title: job.title });
+      return;
+    }
+
+    const currentJob = await this.getJobById(id);
+    
+    const { error } = await supabase
+      .from("jobs")
+      .delete()
+      .eq("id", id);
 
     if (error) {
       throw new ApiError(error.message);
@@ -147,12 +239,8 @@ export const jobService = {
     const newJob = await this.createJob(copy);
 
     // Trigger Audit Log
-    await auditService.logAction("Duplicate Job", {
-      originalJobId: id,
-      newJobId: newJob.id,
-      title: newJob.title,
-    });
+    await auditService.logAction("Duplicate Job", { originalJobId: id, newJobId: newJob.id, title: newJob.title });
 
     return newJob;
-  },
+  }
 };

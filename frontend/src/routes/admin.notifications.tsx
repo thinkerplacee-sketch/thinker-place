@@ -4,61 +4,36 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabaseClient";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Bell, Check, Trash2, ShieldAlert, Sparkles, Inbox } from "lucide-react";
+import {
+  Bell, Check, Trash2, ShieldAlert, Sparkles, Inbox
+} from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/notifications")({
   component: AdminNotifications,
 });
 
+import { useNotifications } from "@/hooks/useNotifications";
+import { notificationService } from "@/services/notificationService";
+import { useQueryClient } from "@tanstack/react-query";
+
 function AdminNotifications() {
-  const {
-    data: notifications = [],
-    isLoading,
-    error,
-    refetch,
-  } = useQuery({
-    queryKey: ["adminNotifications"],
-    queryFn: async () => {
-      const active = localStorage.getItem("thinker_place_active_session");
-      if (!active) return [];
-      const userObj = JSON.parse(active);
-      const { data, error: dbErr } = await supabase
-        .from("notifications")
-        .select("*")
-        .eq("profile_id", userObj.id)
-        .order("created_at", { ascending: false });
-      if (dbErr) throw dbErr;
-      return data || [];
-    },
-    refetchInterval: 5000,
-  });
+  const queryClient = useQueryClient();
+  const { notifications, isLoading, error, markAsRead } = useNotifications("admin-user-id");
 
   const handleMarkAsRead = async (id: string) => {
     try {
-      const { error: dbErr } = await supabase
-        .from("notifications")
-        .update({ read: true })
-        .eq("id", id);
-      if (dbErr) throw dbErr;
-      refetch();
+      await markAsRead(id);
+      queryClient.invalidateQueries({ queryKey: ["notifications", "admin-user-id"] });
     } catch (err: any) {
       toast.error(err.message || "Failed to update notification.");
     }
   };
 
   const handleMarkAllRead = async () => {
-    const active = localStorage.getItem("thinker_place_active_session");
-    if (!active) return;
-    const userObj = JSON.parse(active);
-
     try {
-      const { error: dbErr } = await supabase
-        .from("notifications")
-        .update({ read: true })
-        .eq("profile_id", userObj.id);
-      if (dbErr) throw dbErr;
-      refetch();
+      await notificationService.markAllAsRead("admin-user-id");
+      queryClient.invalidateQueries({ queryKey: ["notifications", "admin-user-id"] });
       toast.success("All notifications marked as read.");
     } catch (err: any) {
       toast.error(err.message || "Failed to update notifications.");
@@ -67,9 +42,8 @@ function AdminNotifications() {
 
   const handleDelete = async (id: string) => {
     try {
-      const { error: dbErr } = await supabase.from("notifications").delete().eq("id", id);
-      if (dbErr) throw dbErr;
-      refetch();
+      await notificationService.deleteNotification(id);
+      queryClient.invalidateQueries({ queryKey: ["notifications", "admin-user-id"] });
       toast.success("Notification deleted.");
     } catch (err: any) {
       toast.error(err.message || "Failed to delete notification.");
@@ -116,9 +90,7 @@ function AdminNotifications() {
             </div>
             <div className="space-y-1">
               <h3 className="font-semibold text-sm">Notifications clean</h3>
-              <p className="text-xs text-muted-foreground">
-                You are all caught up! No active warnings or updates.
-              </p>
+              <p className="text-xs text-muted-foreground">You are all caught up! No active warnings or updates.</p>
             </div>
           </div>
         ) : (
@@ -129,11 +101,9 @@ function AdminNotifications() {
                 notif.read ? "bg-card border-border/80" : "bg-primary/5 border-primary/20"
               }`}
             >
-              <div
-                className={`h-9 w-9 rounded-xl grid place-items-center shrink-0 ${
-                  notif.read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"
-                }`}
-              >
+              <div className={`h-9 w-9 rounded-xl grid place-items-center shrink-0 ${
+                notif.read ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"
+              }`}>
                 <Bell className="h-4.5 w-4.5" />
               </div>
               <div className="min-w-0 flex-1 space-y-1">
@@ -145,7 +115,7 @@ function AdminNotifications() {
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">{notif.content}</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">{notif.content || notif.message}</p>
                 <div className="text-[10px] text-muted-foreground font-semibold pt-1">
                   {new Date(notif.created_at).toLocaleString()}
                 </div>

@@ -1,21 +1,14 @@
 // src/utils/errors.ts
 
 export class ApiError extends Error {
-  constructor(
-    public message: string,
-    public status: number = 400,
-    public code?: string,
-  ) {
+  constructor(public message: string, public status: number = 400, public code?: string) {
     super(message);
     this.name = "ApiError";
   }
 }
 
 export class ValidationError extends ApiError {
-  constructor(
-    message: string,
-    public fields?: Record<string, string>,
-  ) {
+  constructor(message: string, public fields?: Record<string, string>) {
     super(message, 422, "VALIDATION_ERROR");
     this.name = "ValidationError";
   }

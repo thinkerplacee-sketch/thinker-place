@@ -6,9 +6,9 @@ import { StructuredLLMResponse, DifficultyLevel } from "../models/interview.type
 import { cleanSpokenText } from "../utils/speechUtils";
 
 export function parseStructuredResponse(
-  raw: string,
+  raw: string, 
   fallbackTopic = { skill: "general", subTopic: "experience" },
-  currentDifficulty: DifficultyLevel = "Intermediate",
+  currentDifficulty: DifficultyLevel = "Intermediate"
 ): StructuredLLMResponse {
   if (!raw || !raw.trim()) {
     return buildFallbackResponse(fallbackTopic, currentDifficulty, "Empty LLM output received");
@@ -16,10 +16,7 @@ export function parseStructuredResponse(
 
   // ─── TIER 1: Direct JSON Parse ───
   try {
-    const cleaned = raw
-      .replace(/```json/gi, "")
-      .replace(/```/g, "")
-      .trim();
+    const cleaned = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
     const jsonStr = cleaned.substring(cleaned.indexOf("{"), cleaned.lastIndexOf("}") + 1);
     if (jsonStr) {
       const parsed = JSON.parse(jsonStr);
@@ -33,10 +30,7 @@ export function parseStructuredResponse(
 
   // ─── TIER 2: Regex Sanitized JSON Parse ───
   try {
-    let sanitized = raw
-      .replace(/```json/gi, "")
-      .replace(/```/g, "")
-      .trim();
+    let sanitized = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
     const firstBrace = sanitized.indexOf("{");
     const lastBrace = sanitized.lastIndexOf("}");
     if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
@@ -57,12 +51,9 @@ export function parseStructuredResponse(
 
   // ─── TIER 3: Heuristic Regex Line Extraction ───
   try {
-    const questionMatch =
-      raw.match(/"?question"?\s*:\s*"([^"]+)"/i) || raw.match(/question:\s*(.+)/i);
-    const reasoningMatch =
-      raw.match(/"?reasoning"?\s*:\s*"([^"]+)"/i) || raw.match(/reasoning:\s*(.+)/i);
-    const skillMatch =
-      raw.match(/"?skillTarget"?\s*:\s*"([^"]+)"/i) || raw.match(/skillTarget:\s*(.+)/i);
+    const questionMatch = raw.match(/"?question"?\s*:\s*"([^"]+)"/i) || raw.match(/question:\s*(.+)/i);
+    const reasoningMatch = raw.match(/"?reasoning"?\s*:\s*"([^"]+)"/i) || raw.match(/reasoning:\s*(.+)/i);
+    const skillMatch = raw.match(/"?skillTarget"?\s*:\s*"([^"]+)"/i) || raw.match(/skillTarget:\s*(.+)/i);
     const confMatch = raw.match(/"?confidence"?\s*:\s*([0-9.]+)/i);
 
     if (questionMatch && questionMatch[1]) {
@@ -74,7 +65,7 @@ export function parseStructuredResponse(
         difficulty: currentDifficulty,
         expectedEvidence: [fallbackTopic.subTopic],
         followUpStrategy: "Explore practical implementation details",
-        confidence: confMatch ? parseFloat(confMatch[1]) : 0.75,
+        confidence: confMatch ? parseFloat(confMatch[1]) : 0.75
       };
     }
   } catch {
@@ -82,23 +73,15 @@ export function parseStructuredResponse(
   }
 
   // ─── TIER 4: Safe Domain-Specific Fallback Generation ───
-  console.error(
-    "[ResponseParser] All 3 JSON parse tiers failed. Invoking Tier 4 safe fallback generation. Raw text:",
-    raw.substring(0, 200),
-  );
-  return buildFallbackResponse(
-    fallbackTopic,
-    currentDifficulty,
-    "All parse tiers failed; generated safe fallback",
-  );
+  console.error("[ResponseParser] All 3 JSON parse tiers failed. Invoking Tier 4 safe fallback generation. Raw text:", raw.substring(0, 200));
+  return buildFallbackResponse(fallbackTopic, currentDifficulty, "All parse tiers failed; generated safe fallback");
 }
 
 function normalizeResponse(parsed: any, defaultDiff: DifficultyLevel): StructuredLLMResponse {
   return {
     question: cleanSpokenText(parsed.question || ""),
     reasoning: parsed.reasoning || parsed.memorySummary || "",
-    skillTarget:
-      parsed.skillTarget || (parsed.skillsEvaluated ? parsed.skillsEvaluated[0] : "") || "",
+    skillTarget: parsed.skillTarget || (parsed.skillsEvaluated ? parsed.skillsEvaluated[0] : "") || "",
     difficulty: parsed.difficulty || defaultDiff,
     expectedEvidence: parsed.expectedEvidence || parsed.skillsEvaluated || [],
     followUpStrategy: parsed.followUpStrategy || parsed.nextFocus || "",
@@ -109,14 +92,14 @@ function normalizeResponse(parsed: any, defaultDiff: DifficultyLevel): Structure
     memorySummary: parsed.memorySummary,
     nextFocus: parsed.nextFocus,
     interviewProgress: parsed.interviewProgress,
-    confidence: typeof parsed.confidence === "number" ? parsed.confidence : 0.85,
+    confidence: typeof parsed.confidence === "number" ? parsed.confidence : 0.85
   };
 }
 
 function buildFallbackResponse(
   topic: { skill: string; subTopic: string },
   difficulty: DifficultyLevel,
-  reason: string,
+  reason: string
 ): StructuredLLMResponse {
   return {
     question: `Could you walk me through a real-world project where you applied ${topic.subTopic} within your ${topic.skill} experience, and explain the architectural decisions you made?`,
@@ -125,6 +108,6 @@ function buildFallbackResponse(
     difficulty,
     expectedEvidence: [topic.subTopic, "practical examples", "decision rationale"],
     followUpStrategy: "Ask about challenges faced and lessons learned",
-    confidence: 0.6,
+    confidence: 0.60
   };
 }

@@ -5,37 +5,23 @@ import { assessmentService } from "@/services/assessmentService";
 export function useAssessments(jobId?: string) {
   const queryClient = useQueryClient();
 
-  const {
-    data: assessments = [],
-    isLoading: loadingAssessments,
-    error: assessmentsError,
-  } = useQuery({
+  const { data: assessments = [], isLoading: loadingAssessments, error: assessmentsError } = useQuery({
     queryKey: ["assessments", jobId],
     queryFn: () => (jobId ? assessmentService.getAssessmentsByJob(jobId) : Promise.resolve([])),
     enabled: !!jobId,
   });
 
   const startAssessmentMutation = useMutation({
-    mutationFn: ({
-      assessmentId,
-      applicationId,
-    }: {
-      assessmentId: string;
-      applicationId: string;
-    }) => assessmentService.createSubmission(assessmentId, applicationId),
+    mutationFn: ({ assessmentId, applicationId }: { assessmentId: string; applicationId: string }) =>
+      assessmentService.createSubmission(assessmentId, applicationId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["applications"] });
     },
   });
 
   const submitAnswersMutation = useMutation({
-    mutationFn: ({
-      submissionId,
-      answers,
-    }: {
-      submissionId: string;
-      answers: Record<string, string>;
-    }) => assessmentService.submitAnswers(submissionId, answers),
+    mutationFn: ({ submissionId, answers }: { submissionId: string; answers: Record<string, string> }) =>
+      assessmentService.submitAnswers(submissionId, answers),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["applications"] });
       queryClient.invalidateQueries({ queryKey: ["adminDashboardData"] });
@@ -55,14 +41,9 @@ export function useAssessments(jobId?: string) {
 }
 
 export function useAssessmentQuestions(assessmentId?: string) {
-  const {
-    data: questions = [],
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: questions = [], isLoading, error } = useQuery({
     queryKey: ["assessmentQuestions", assessmentId],
-    queryFn: () =>
-      assessmentId ? assessmentService.getQuestions(assessmentId) : Promise.resolve([]),
+    queryFn: () => (assessmentId ? assessmentService.getQuestions(assessmentId) : Promise.resolve([])),
     enabled: !!assessmentId,
   });
 

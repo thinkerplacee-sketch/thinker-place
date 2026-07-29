@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Settings, ShieldAlert, Sparkles, Mail, Key, Phone, Save, Building } from "lucide-react";
+import {
+  Settings, ShieldAlert, Sparkles, Mail, Key, Phone, Save, Building
+} from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/settings")({
@@ -92,18 +94,11 @@ function AdminSettings() {
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Building className="h-4 w-4 text-primary" /> Corporate Settings
               </CardTitle>
-              <CardDescription className="text-xs">
-                Company profile details shown in portal.
-              </CardDescription>
+              <CardDescription className="text-xs">Company profile details shown in portal.</CardDescription>
             </CardHeader>
             <CardContent className="p-6 space-y-4">
               <div className="space-y-1.5">
-                <Label
-                  htmlFor="companyName"
-                  className="font-semibold text-xs text-muted-foreground uppercase"
-                >
-                  Company Name
-                </Label>
+                <Label htmlFor="companyName" className="font-semibold text-xs text-muted-foreground uppercase">Company Name</Label>
                 <Input
                   id="companyName"
                   value={companyName}
@@ -121,19 +116,12 @@ function AdminSettings() {
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-primary" /> ThinkerAI Settings
               </CardTitle>
-              <CardDescription className="text-xs">
-                Configure keys used for scanning resumes and candidate matching.
-              </CardDescription>
+              <CardDescription className="text-xs">Configure keys used for scanning resumes and candidate matching.</CardDescription>
             </CardHeader>
             <CardContent className="p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label
-                    htmlFor="openaiKey"
-                    className="font-semibold text-xs text-muted-foreground uppercase"
-                  >
-                    OpenAI API Key
-                  </Label>
+                  <Label htmlFor="openaiKey" className="font-semibold text-xs text-muted-foreground uppercase">OpenAI API Key</Label>
                   <Input
                     id="openaiKey"
                     type="password"
@@ -144,12 +132,7 @@ function AdminSettings() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label
-                    htmlFor="openaiModel"
-                    className="font-semibold text-xs text-muted-foreground uppercase"
-                  >
-                    Target Language Model
-                  </Label>
+                  <Label htmlFor="openaiModel" className="font-semibold text-xs text-muted-foreground uppercase">Target Language Model</Label>
                   <Input
                     id="openaiModel"
                     value={openaiModel}
@@ -168,19 +151,12 @@ function AdminSettings() {
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Mail className="h-4 w-4 text-primary" /> SMTP Outbound Server (Email Alerts)
               </CardTitle>
-              <CardDescription className="text-xs">
-                Connect your corporate mail server to trigger offer letters and screening notices.
-              </CardDescription>
+              <CardDescription className="text-xs">Connect your corporate mail server to trigger offer letters and screening notices.</CardDescription>
             </CardHeader>
             <CardContent className="p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label
-                    htmlFor="smtpHost"
-                    className="font-semibold text-xs text-muted-foreground uppercase"
-                  >
-                    SMTP Hostname
-                  </Label>
+                  <Label htmlFor="smtpHost" className="font-semibold text-xs text-muted-foreground uppercase">SMTP Hostname</Label>
                   <Input
                     id="smtpHost"
                     value={smtpHost}
@@ -190,12 +166,7 @@ function AdminSettings() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label
-                    htmlFor="smtpPort"
-                    className="font-semibold text-xs text-muted-foreground uppercase"
-                  >
-                    SMTP Port
-                  </Label>
+                  <Label htmlFor="smtpPort" className="font-semibold text-xs text-muted-foreground uppercase">SMTP Port</Label>
                   <Input
                     id="smtpPort"
                     type="number"
@@ -209,12 +180,7 @@ function AdminSettings() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label
-                    htmlFor="smtpUser"
-                    className="font-semibold text-xs text-muted-foreground uppercase"
-                  >
-                    SMTP Username
-                  </Label>
+                  <Label htmlFor="smtpUser" className="font-semibold text-xs text-muted-foreground uppercase">SMTP Username</Label>
                   <Input
                     id="smtpUser"
                     value={smtpUser}
@@ -224,12 +190,7 @@ function AdminSettings() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label
-                    htmlFor="smtpPass"
-                    className="font-semibold text-xs text-muted-foreground uppercase"
-                  >
-                    SMTP Password
-                  </Label>
+                  <Label htmlFor="smtpPass" className="font-semibold text-xs text-muted-foreground uppercase">SMTP Password</Label>
                   <Input
                     id="smtpPass"
                     type="password"
@@ -249,19 +210,12 @@ function AdminSettings() {
               <CardTitle className="text-sm font-bold flex items-center gap-2">
                 <Phone className="h-4 w-4 text-primary" /> WhatsApp Meta Cloud API
               </CardTitle>
-              <CardDescription className="text-xs">
-                Schedule real-time interview notifications directly to candidates' mobile numbers.
-              </CardDescription>
+              <CardDescription className="text-xs">Schedule real-time interview notifications directly to candidates' mobile numbers.</CardDescription>
             </CardHeader>
             <CardContent className="p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label
-                    htmlFor="waToken"
-                    className="font-semibold text-xs text-muted-foreground uppercase"
-                  >
-                    Meta Access Token
-                  </Label>
+                  <Label htmlFor="waToken" className="font-semibold text-xs text-muted-foreground uppercase">Meta Access Token</Label>
                   <Input
                     id="waToken"
                     type="password"
@@ -272,12 +226,7 @@ function AdminSettings() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label
-                    htmlFor="waPhone"
-                    className="font-semibold text-xs text-muted-foreground uppercase"
-                  >
-                    Phone Number ID
-                  </Label>
+                  <Label htmlFor="waPhone" className="font-semibold text-xs text-muted-foreground uppercase">Phone Number ID</Label>
                   <Input
                     id="waPhone"
                     value={whatsappPhoneId}
@@ -290,10 +239,7 @@ function AdminSettings() {
             </CardContent>
           </Card>
 
-          <Button
-            type="submit"
-            className="rounded-xl gap-2 shadow-soft h-11 w-full sm:w-auto font-bold px-6"
-          >
+          <Button type="submit" className="rounded-xl gap-2 shadow-soft h-11 w-full sm:w-auto font-bold px-6">
             <Save className="h-4 w-4" /> Save Configurations
           </Button>
         </form>

@@ -6,7 +6,7 @@ import { InterviewBlueprint, InterviewRuntime } from "../models/interview.types"
 
 export function checkStageCompletion(
   blueprint: InterviewBlueprint,
-  runtime: InterviewRuntime,
+  runtime: InterviewRuntime
 ): { completed: boolean; advance: boolean } {
   const stageBlueprint = blueprint.stages[runtime.currentStageIndex];
   const stageRuntime = runtime.stages[runtime.currentStageIndex];
@@ -28,10 +28,8 @@ export function checkStageCompletion(
 
   // Hybrid/verify_skills: complete when target skills are verified
   if (rule.type === "verify_skills" || rule.type === "hybrid") {
-    const allVerified = rule.skillsToVerify.every((skill) => {
-      const record =
-        runtime.skills[skill] ||
-        Object.values(runtime.skills).find((r) => r && skill.toLowerCase() === skill.toLowerCase());
+    const allVerified = rule.skillsToVerify.every(skill => {
+      const record = runtime.skills[skill] || Object.values(runtime.skills).find(r => r && skill.toLowerCase() === skill.toLowerCase());
       return record?.verified || stageRuntime.skillsVerified.includes(skill);
     });
     if (allVerified) {
@@ -51,18 +49,16 @@ export function advanceStage(runtime: InterviewRuntime): InterviewRuntime {
   const updated = {
     ...runtime,
     stages: runtime.stages.map((s, idx) =>
-      idx === runtime.currentStageIndex ? { ...s, completed: true } : { ...s },
+      idx === runtime.currentStageIndex ? { ...s, completed: true } : { ...s }
     ),
-    currentStageIndex: runtime.currentStageIndex + 1,
+    currentStageIndex: runtime.currentStageIndex + 1
   };
   return updated;
 }
 
-export function isInterviewComplete(
-  blueprint: InterviewBlueprint,
-  runtime: InterviewRuntime,
-): boolean {
+export function isInterviewComplete(blueprint: InterviewBlueprint, runtime: InterviewRuntime): boolean {
   return (
-    runtime.stages.every((s) => s.completed) || runtime.currentStageIndex >= blueprint.stages.length
+    runtime.stages.every(s => s.completed) ||
+    runtime.currentStageIndex >= blueprint.stages.length
   );
 }

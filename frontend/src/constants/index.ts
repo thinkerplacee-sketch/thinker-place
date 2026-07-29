@@ -5,7 +5,7 @@ export const Roles = {
   CANDIDATE: "candidate",
 } as const;
 
-export type RoleType = (typeof Roles)[keyof typeof Roles];
+export type RoleType = typeof Roles[keyof typeof Roles];
 
 export const JobStatus = {
   DRAFT: "Draft",
@@ -14,7 +14,7 @@ export const JobStatus = {
   ARCHIVED: "Archived",
 } as const;
 
-export type JobStatusType = (typeof JobStatus)[keyof typeof JobStatus];
+export type JobStatusType = typeof JobStatus[keyof typeof JobStatus];
 
 export const ApplicationStatus = {
   APPLIED: "Applied",
@@ -26,7 +26,7 @@ export const ApplicationStatus = {
   REJECTED: "Rejected",
 } as const;
 
-export type ApplicationStatusType = (typeof ApplicationStatus)[keyof typeof ApplicationStatus];
+export type ApplicationStatusType = typeof ApplicationStatus[keyof typeof ApplicationStatus];
 
 export const InterviewStatus = {
   SCHEDULED: "Scheduled",
@@ -35,7 +35,7 @@ export const InterviewStatus = {
   RESCHEDULED: "Rescheduled",
 } as const;
 
-export type InterviewStatusType = (typeof InterviewStatus)[keyof typeof InterviewStatus];
+export type InterviewStatusType = typeof InterviewStatus[keyof typeof InterviewStatus];
 
 export const AssessmentStatus = {
   STARTED: "started",
@@ -43,7 +43,7 @@ export const AssessmentStatus = {
   EVALUATED: "evaluated",
 } as const;
 
-export type AssessmentStatusType = (typeof AssessmentStatus)[keyof typeof AssessmentStatus];
+export type AssessmentStatusType = typeof AssessmentStatus[keyof typeof AssessmentStatus];
 
 export const OfferStatus = {
   DRAFT: "Draft",
@@ -54,7 +54,7 @@ export const OfferStatus = {
   WITHDRAWN: "Withdrawn",
 } as const;
 
-export type OfferStatusType = (typeof OfferStatus)[keyof typeof OfferStatus];
+export type OfferStatusType = typeof OfferStatus[keyof typeof OfferStatus];
 
 export const ValidationMessages = {
   REQUIRED: "This field is required.",

@@ -9,11 +9,7 @@ export function useInterviews(filters?: { applicationId?: string; status?: Inter
 
   useRealtimeSubscription("interviews", ["interviews"]);
 
-  const {
-    data: interviews = [],
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: interviews = [], isLoading, error } = useQuery({
     queryKey: ["interviews", filters],
     queryFn: () => interviewService.getInterviews(filters),
   });
@@ -30,19 +26,8 @@ export function useInterviews(filters?: { applicationId?: string; status?: Inter
   });
 
   const evaluateMutation = useMutation({
-    mutationFn: ({
-      id,
-      score,
-      feedback,
-      recommendation,
-      status,
-    }: {
-      id: string;
-      score: number;
-      feedback: string;
-      recommendation: string;
-      status?: InterviewStatusType;
-    }) => interviewService.updateInterviewResult(id, { score, feedback, recommendation, status }),
+    mutationFn: ({ id, score, feedback, recommendation, status }: { id: string; score: number; feedback: string; recommendation: string; status?: InterviewStatusType }) =>
+      interviewService.updateInterviewResult(id, { score, feedback, recommendation, status }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["interviews"] });
       queryClient.invalidateQueries({ queryKey: ["applications"] });

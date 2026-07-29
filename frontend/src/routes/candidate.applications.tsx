@@ -18,7 +18,10 @@ function Applications() {
   const handleWithdraw = async (appId: string) => {
     if (!window.confirm("Are you sure you want to withdraw this application?")) return;
     try {
-      const { error: dbErr } = await supabase.from("applications").delete().eq("id", appId);
+      const { error: dbErr } = await supabase
+        .from("applications")
+        .delete()
+        .eq("id", appId);
       if (dbErr) throw dbErr;
       toast.success("Application withdrawn successfully!");
       refetch();
@@ -34,15 +37,15 @@ function Applications() {
     }
 
     const headers = ["Job Title", "Department", "Status", "Applied On", "ATS Score"];
-    const rows = applications.map((app) => [
-      `"${app.jobs?.title || "Unknown"}"`,
-      `"${app.jobs?.department || "Unknown"}"`,
-      `"${app.status || "Unknown"}"`,
+    const rows = applications.map(app => [
+      `"${app.jobs?.title || 'Unknown'}"`,
+      `"${app.jobs?.department || 'Unknown'}"`,
+      `"${app.status || 'Unknown'}"`,
       `"${new Date(app.created_at).toLocaleDateString()}"`,
-      `"${app.ats_score || "N/A"}"`,
+      `"${app.ats_score || 'N/A'}"`
     ]);
 
-    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const csvContent = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -110,9 +113,7 @@ function Applications() {
             </div>
             <div className="space-y-1">
               <h4 className="font-semibold text-xs">No active applications</h4>
-              <p className="text-[11px] text-muted-foreground">
-                Browse the job portal and apply to get started.
-              </p>
+              <p className="text-[11px] text-muted-foreground">Browse the job portal and apply to get started.</p>
             </div>
           </div>
         ) : (
@@ -144,15 +145,7 @@ function Applications() {
                     </td>
                     <td className="py-3.5 font-medium">{a.status}</td>
                     <td className="py-3.5">
-                      <StatusBadge
-                        status={
-                          a.status === "Hired"
-                            ? "Offered"
-                            : a.status === "Rejected"
-                              ? "Closed"
-                              : "In Progress"
-                        }
-                      />
+                      <StatusBadge status={a.status === "Hired" ? "Offered" : a.status === "Rejected" ? "Closed" : "In Progress"} />
                     </td>
                     <td className="py-3.5 font-bold text-xs">
                       {a.ats_score ? `${a.ats_score}%` : "Pending Scan"}
@@ -179,3 +172,4 @@ function Applications() {
     </div>
   );
 }
+

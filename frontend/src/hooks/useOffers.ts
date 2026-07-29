@@ -5,11 +5,7 @@ import { offerService, OfferLetterData } from "@/services/offerService";
 export function useOffers() {
   const queryClient = useQueryClient();
 
-  const {
-    data: offers = [],
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: offers = [], isLoading, error } = useQuery({
     queryKey: ["offers"],
     queryFn: () => offerService.getOffers(),
   });
@@ -57,14 +53,9 @@ export function useOffers() {
 }
 
 export function useOfferByApplication(applicationId?: string) {
-  const {
-    data: offer = null,
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: offer = null, isLoading, error } = useQuery({
     queryKey: ["offer", applicationId],
-    queryFn: () =>
-      applicationId ? offerService.getOfferByApplicationId(applicationId) : Promise.resolve(null),
+    queryFn: () => (applicationId ? offerService.getOfferByApplicationId(applicationId) : Promise.resolve(null)),
     enabled: !!applicationId,
   });
 

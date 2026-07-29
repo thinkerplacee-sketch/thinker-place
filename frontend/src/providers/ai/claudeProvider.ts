@@ -1,10 +1,5 @@
 // src/providers/ai/claudeProvider.ts
-import {
-  AIProvider,
-  ResumeParseResult,
-  GeneratedQuestion,
-  AssessmentEvaluationResult,
-} from "./aiProvider";
+import { AIProvider, ResumeParseResult, GeneratedQuestion, AssessmentEvaluationResult } from "./aiProvider";
 import { NvidiaProvider } from "./nvidiaProvider";
 
 export class ClaudeProvider implements AIProvider {
@@ -14,19 +9,11 @@ export class ClaudeProvider implements AIProvider {
     return this.nvidia.parseResume(resumeText, jobRequirements);
   }
 
-  generateAssessment(
-    jobRole: string,
-    jobRequirements: string,
-    candidateSkills: string,
-  ): Promise<GeneratedQuestion[]> {
+  generateAssessment(jobRole: string, jobRequirements: string, candidateSkills: string): Promise<GeneratedQuestion[]> {
     return this.nvidia.generateAssessment(jobRole, jobRequirements, candidateSkills);
   }
 
-  evaluateAssessment(
-    questionText: string,
-    criteria: string,
-    candidateAnswer: string,
-  ): Promise<AssessmentEvaluationResult> {
+  evaluateAssessment(questionText: string, criteria: string, candidateAnswer: string): Promise<AssessmentEvaluationResult> {
     return this.nvidia.evaluateAssessment(questionText, criteria, candidateAnswer);
   }
 }

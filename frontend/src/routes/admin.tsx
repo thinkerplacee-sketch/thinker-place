@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tansta
 import * as React from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { authService } from "@/services/authService";
+import { useNotifications } from "@/hooks/useNotifications";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -16,46 +17,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  LayoutDashboard,
-  Briefcase,
-  Users,
-  FileText,
-  ClipboardCheck,
-  Video,
-  Calendar,
-  FileCheck,
-  BarChart3,
-  TrendingUp,
-  Bell,
-  Mail,
-  Settings,
-  LogOut,
-  ChevronRight,
-  Search,
-  Plus,
-  Download,
-  Menu,
-  X,
-  Sparkles,
-  ChevronDown,
-  MoreHorizontal,
-  Hourglass,
-  Edit3,
-  CalendarClock,
-  Send,
-  UserCheck,
-  UserX,
-  Code,
-  ShoppingBag,
-  Palette,
-  Cloud,
-  ArrowRight,
-  ShieldAlert,
-  Lock,
-  User,
-  CheckCircle2,
-  ArrowLeft,
-  AlertCircle,
+  LayoutDashboard, Briefcase, Users, FileText, ClipboardCheck, Video, Calendar,
+  FileCheck, BarChart3, TrendingUp, Bell, Mail, Settings, LogOut, ChevronRight,
+  Search, Plus, Download, Menu, X, Sparkles, ChevronDown, MoreHorizontal,
+  Hourglass, Edit3, CalendarClock, Send, UserCheck, UserX, Code, ShoppingBag,
+  Palette, Cloud, ArrowRight, ShieldAlert, Lock, User, CheckCircle2, ArrowLeft, AlertCircle
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
@@ -63,102 +29,53 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "HR Admin Dashboard — THINKER PLACE" },
-      {
-        name: "description",
-        content: "Manage jobs, candidates, pipelines, assessments and interviews from one place.",
-      },
+      { name: "description", content: "Manage jobs, candidates, pipelines, assessments and interviews from one place." },
     ],
   }),
 });
 
-const sidebar = [
+const getSidebar = (unreadNotifCount: number) => [
   { section: null, items: [{ label: "Dashboard", icon: LayoutDashboard, to: "/admin" }] },
-  {
-    section: "JOBS & CANDIDATES",
-    items: [
-      { label: "Job Management", icon: Briefcase, to: "/admin/jobs" },
-      { label: "Candidates", icon: Users, to: "/admin/candidates" },
-      { label: "AI Resume Screening", icon: Sparkles, to: "/admin/resume-screening" },
-      { label: "Assessments", icon: ClipboardCheck, to: "/admin/assessments" },
-      { label: "Interviews", icon: Video, to: "/admin/interviews" },
-      { label: "Calendar", icon: Calendar, to: "/admin/calendar" },
-      { label: "Offers", icon: FileCheck, to: "/admin/offers" },
-    ],
-  },
-  {
-    section: "ANALYTICS",
-    items: [
-      { label: "Analytics & Reports", icon: BarChart3, to: "/admin/analytics" },
-      { label: "Hiring Funnel", icon: TrendingUp, to: "/admin/hiring-funnel" },
-      { label: "Reports", icon: FileText, to: "/admin/reports" },
-    ],
-  },
-  {
-    section: "COMMUNICATION",
-    items: [
-      { label: "Notifications", icon: Bell, badge: 8, to: "/admin/notifications" },
-      { label: "Email Templates", icon: Mail, to: "/admin/email-templates" },
-    ],
-  },
-  {
-    section: "SETTINGS",
-    items: [
-      { label: "My Profile", icon: User, to: "/admin/profile" },
-      { label: "Settings", icon: Settings, to: "/admin/settings" },
-      { label: "Career Page", icon: LayoutDashboard, to: "/admin/career-page" },
-      { label: "Audit Logs", icon: FileText, to: "/admin/audit-logs" },
-    ],
-  },
+  { section: "JOBS & CANDIDATES", items: [
+    { label: "Job Management", icon: Briefcase, to: "/admin/jobs" },
+    { label: "Candidates", icon: Users, to: "/admin/candidates" },
+    { label: "AI Resume Screening", icon: Sparkles, to: "/admin/resume-screening" },
+    { label: "Assessments", icon: ClipboardCheck, to: "/admin/assessments" },
+    { label: "Interviews", icon: Video, to: "/admin/interviews" },
+    { label: "Calendar", icon: Calendar, to: "/admin/calendar" },
+    { label: "Offers", icon: FileCheck, to: "/admin/offers" },
+  ]},
+  { section: "ANALYTICS", items: [
+    { label: "Analytics & Reports", icon: BarChart3, to: "/admin/analytics" },
+    { label: "Hiring Funnel", icon: TrendingUp, to: "/admin/hiring-funnel" },
+    { label: "Reports", icon: FileText, to: "/admin/reports" },
+  ]},
+  { section: "COMMUNICATION", items: [
+    { label: "Notifications", icon: Bell, badge: unreadNotifCount > 0 ? unreadNotifCount : undefined, to: "/admin/notifications" },
+    { label: "Email Templates", icon: Mail, to: "/admin/email-templates" },
+  ]},
+  { section: "SETTINGS", items: [
+    { label: "My Profile", icon: User, to: "/admin/profile" },
+    { label: "Settings", icon: Settings, to: "/admin/settings" },
+    { label: "Career Page", icon: LayoutDashboard, to: "/admin/career-page" },
+    { label: "Audit Logs", icon: FileText, to: "/admin/audit-logs" },
+  ]},
 ];
 
 const stats = [
-  {
-    label: "Total Jobs",
-    value: "24",
-    trend: "+12%",
-    icon: Briefcase,
-    tone: "bg-primary/10 text-primary",
-  },
-  {
-    label: "Active Jobs",
-    value: "16",
-    trend: "+14%",
-    icon: Briefcase,
-    tone: "bg-success/10 text-success",
-  },
-  {
-    label: "Total Candidates",
-    value: "1,248",
-    trend: "+18%",
-    icon: Users,
-    tone: "bg-purple-accent/10 text-purple-accent",
-  },
-  {
-    label: "Applications Received",
-    value: "856",
-    trend: "+22%",
-    icon: FileText,
-    tone: "bg-info/10 text-info",
-  },
+  { label: "Total Jobs", value: "24", trend: "+12%", icon: Briefcase, tone: "bg-primary/10 text-primary" },
+  { label: "Active Jobs", value: "16", trend: "+14%", icon: Briefcase, tone: "bg-success/10 text-success" },
+  { label: "Total Candidates", value: "1,248", trend: "+18%", icon: Users, tone: "bg-purple-accent/10 text-purple-accent" },
+  { label: "Applications Received", value: "856", trend: "+22%", icon: FileText, tone: "bg-info/10 text-info" },
 ];
 
 const secondary = [
   { label: "Screening Pending", value: "128", icon: Hourglass, tone: "bg-warning/15 text-warning" },
-  {
-    label: "Assessment Pending",
-    value: "94",
-    icon: Edit3,
-    tone: "bg-purple-accent/10 text-purple-accent",
-  },
+  { label: "Assessment Pending", value: "94", icon: Edit3, tone: "bg-purple-accent/10 text-purple-accent" },
   { label: "Interviews Scheduled", value: "36", icon: CalendarClock, tone: "bg-info/10 text-info" },
   { label: "Offers Sent", value: "12", icon: Send, tone: "bg-primary/10 text-primary" },
   { label: "Hired Candidates", value: "18", icon: UserCheck, tone: "bg-success/10 text-success" },
-  {
-    label: "Rejected Candidates",
-    value: "241",
-    icon: UserX,
-    tone: "bg-destructive/10 text-destructive",
-  },
+  { label: "Rejected Candidates", value: "241", icon: UserX, tone: "bg-destructive/10 text-destructive" },
 ];
 
 const funnel = [
@@ -171,35 +88,11 @@ const funnel = [
 ];
 
 const topJobs = [
-  {
-    title: "Full Stack Developer",
-    dept: "Engineering",
-    apps: 48,
-    icon: Code,
-    tone: "bg-primary/10 text-primary",
-  },
-  {
-    title: "Product Manager",
-    dept: "Product",
-    apps: 32,
-    icon: ShoppingBag,
-    tone: "bg-warning/15 text-warning",
-  },
-  {
-    title: "UI/UX Designer",
-    dept: "Design",
-    apps: 28,
-    icon: Palette,
-    tone: "bg-purple-accent/10 text-purple-accent",
-  },
+  { title: "Full Stack Developer", dept: "Engineering", apps: 48, icon: Code, tone: "bg-primary/10 text-primary" },
+  { title: "Product Manager", dept: "Product", apps: 32, icon: ShoppingBag, tone: "bg-warning/15 text-warning" },
+  { title: "UI/UX Designer", dept: "Design", apps: 28, icon: Palette, tone: "bg-purple-accent/10 text-purple-accent" },
   { title: "Data Analyst", dept: "Data", apps: 26, icon: BarChart3, tone: "bg-info/10 text-info" },
-  {
-    title: "DevOps Engineer",
-    dept: "Engineering",
-    apps: 24,
-    icon: Cloud,
-    tone: "bg-success/10 text-success",
-  },
+  { title: "DevOps Engineer", dept: "Engineering", apps: 24, icon: Cloud, tone: "bg-success/10 text-success" },
 ];
 
 const ats = [
@@ -211,85 +104,25 @@ const ats = [
 ];
 
 const activities = [
-  {
-    icon: FileText,
-    tone: "bg-info/10 text-info",
-    title: "New application received for",
-    strong: "Full Stack Developer",
-    meta: "by Priya Singh",
-    time: "2m ago",
-  },
-  {
-    icon: Edit3,
-    tone: "bg-warning/15 text-warning",
-    title: "Assessment completed by",
-    strong: "Rohit Kumar",
-    meta: "for Product Manager",
-    time: "15m ago",
-  },
-  {
-    icon: Calendar,
-    tone: "bg-purple-accent/10 text-purple-accent",
-    title: "Interview scheduled with",
-    strong: "Ananya Das",
-    meta: "for UI/UX Designer",
-    time: "1h ago",
-  },
-  {
-    icon: Send,
-    tone: "bg-primary/10 text-primary",
-    title: "Offer sent to",
-    strong: "Vikram Patel",
-    meta: "for DevOps Engineer",
-    time: "3h ago",
-  },
-  {
-    icon: UserCheck,
-    tone: "bg-success/10 text-success",
-    title: "Candidate hired",
-    strong: "Sneha Iyer",
-    meta: "for Data Analyst",
-    time: "5h ago",
-  },
+  { icon: FileText, tone: "bg-info/10 text-info", title: "New application received for", strong: "Full Stack Developer", meta: "by Priya Singh", time: "2m ago" },
+  { icon: Edit3, tone: "bg-warning/15 text-warning", title: "Assessment completed by", strong: "Rohit Kumar", meta: "for Product Manager", time: "15m ago" },
+  { icon: Calendar, tone: "bg-purple-accent/10 text-purple-accent", title: "Interview scheduled with", strong: "Ananya Das", meta: "for UI/UX Designer", time: "1h ago" },
+  { icon: Send, tone: "bg-primary/10 text-primary", title: "Offer sent to", strong: "Vikram Patel", meta: "for DevOps Engineer", time: "3h ago" },
+  { icon: UserCheck, tone: "bg-success/10 text-success", title: "Candidate hired", strong: "Sneha Iyer", meta: "for Data Analyst", time: "5h ago" },
 ];
 
 const interviews = [
-  {
-    name: "Arjun Mehta",
-    role: "Senior Developer",
-    date: "May 31, 2025",
-    time: "11:00 AM",
-    type: "Technical",
-    tone: "bg-info/10 text-info",
-  },
-  {
-    name: "Neha Verma",
-    role: "Product Manager",
-    date: "May 31, 2025",
-    time: "02:00 PM",
-    type: "HR Interview",
-    tone: "bg-purple-accent/10 text-purple-accent",
-  },
-  {
-    name: "Rohit Kumar",
-    role: "Data Analyst",
-    date: "Jun 1, 2025",
-    time: "10:00 AM",
-    type: "AI Interview",
-    tone: "bg-primary/10 text-primary",
-  },
-  {
-    name: "Priya Singh",
-    role: "UI/UX Designer",
-    date: "Jun 1, 2025",
-    time: "03:30 PM",
-    type: "Technical",
-    tone: "bg-info/10 text-info",
-  },
+  { name: "Arjun Mehta", role: "Senior Developer", date: "May 31, 2025", time: "11:00 AM", type: "Technical", tone: "bg-info/10 text-info" },
+  { name: "Neha Verma", role: "Product Manager", date: "May 31, 2025", time: "02:00 PM", type: "HR Interview", tone: "bg-purple-accent/10 text-purple-accent" },
+  { name: "Rohit Kumar", role: "Data Analyst", date: "Jun 1, 2025", time: "10:00 AM", type: "AI Interview", tone: "bg-primary/10 text-primary" },
+  { name: "Priya Singh", role: "UI/UX Designer", date: "Jun 1, 2025", time: "03:30 PM", type: "Technical", tone: "bg-info/10 text-info" },
 ];
 
 function AdminDashboard() {
   const navigate = useNavigate();
+  const { notifications } = useNotifications("admin-user-id");
+  const unreadNotifCount = React.useMemo(() => notifications.filter((n: any) => !n.read).length, [notifications]);
+  const sidebar = React.useMemo(() => getSidebar(unreadNotifCount), [unreadNotifCount]);
   const [isLoggedIn, setIsLoggedIn] = React.useState(() => {
     if (typeof window !== "undefined") {
       return localStorage.getItem("admin_logged_in") === "true";
@@ -331,10 +164,7 @@ function AdminDashboard() {
         setIsLoggedIn(true);
         setCurrentUser({ name: profile.name || profile.email, email: profile.email });
         localStorage.setItem("admin_logged_in", "true");
-        localStorage.setItem(
-          "admin_user",
-          JSON.stringify({ name: profile.name || profile.email, email: profile.email }),
-        );
+        localStorage.setItem("admin_user", JSON.stringify({ name: profile.name || profile.email, email: profile.email }));
       } else {
         setIsLoggedIn(false);
         localStorage.removeItem("admin_logged_in");
@@ -342,26 +172,21 @@ function AdminDashboard() {
       }
     });
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === "SIGNED_OUT") {
         setIsLoggedIn(false);
         localStorage.removeItem("admin_logged_in");
         localStorage.removeItem("admin_user");
         return;
       }
-
+      
       if (session?.user) {
         const profile = await authService.getCurrentSessionProfile();
         if (profile && profile.role === "admin") {
           setIsLoggedIn(true);
           setCurrentUser({ name: profile.name || profile.email, email: profile.email });
           localStorage.setItem("admin_logged_in", "true");
-          localStorage.setItem(
-            "admin_user",
-            JSON.stringify({ name: profile.name || profile.email, email: profile.email }),
-          );
+          localStorage.setItem("admin_user", JSON.stringify({ name: profile.name || profile.email, email: profile.email }));
         } else {
           setIsLoggedIn(false);
           localStorage.removeItem("admin_logged_in");
@@ -376,10 +201,7 @@ function AdminDashboard() {
             setIsLoggedIn(true);
             setCurrentUser({ name: profile.name || profile.email, email: profile.email });
             localStorage.setItem("admin_logged_in", "true");
-            localStorage.setItem(
-              "admin_user",
-              JSON.stringify({ name: profile.name || profile.email, email: profile.email }),
-            );
+            localStorage.setItem("admin_user", JSON.stringify({ name: profile.name || profile.email, email: profile.email }));
             return;
           } else {
             setIsLoggedIn(false);
@@ -428,6 +250,52 @@ function AdminDashboard() {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    setError("");
+    setSuccess("");
+    try {
+      const profile = await authService.signInWithGoogle("admin", "/admin");
+      if (profile.id !== "redirecting") {
+        if (profile.role !== "admin") {
+          await authService.signOut();
+          setError("Access Denied: Candidate accounts cannot access the HR Admin panel.");
+          return;
+        }
+        const adminUser = { name: profile.name || profile.email, email: profile.email };
+        localStorage.setItem("admin_logged_in", "true");
+        localStorage.setItem("admin_user", JSON.stringify(adminUser));
+        setCurrentUser(adminUser);
+        setIsLoggedIn(true);
+        setSuccess("Logged in with Google successfully!");
+      }
+    } catch (err: any) {
+      setError(err.message || "Google sign-in failed.");
+    }
+  };
+
+  const handleLinkedInLogin = async () => {
+    setError("");
+    setSuccess("");
+    try {
+      const profile = await authService.signInWithLinkedIn("admin", "/admin");
+      if (profile.id !== "redirecting") {
+        if (profile.role !== "admin") {
+          await authService.signOut();
+          setError("Access Denied: Candidate accounts cannot access the HR Admin panel.");
+          return;
+        }
+        const adminUser = { name: profile.name || profile.email, email: profile.email };
+        localStorage.setItem("admin_logged_in", "true");
+        localStorage.setItem("admin_user", JSON.stringify(adminUser));
+        setCurrentUser(adminUser);
+        setIsLoggedIn(true);
+        setSuccess("Logged in with LinkedIn successfully!");
+      }
+    } catch (err: any) {
+      setError(err.message || "LinkedIn sign-in failed.");
+    }
+  };
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -450,7 +318,7 @@ function AdminDashboard() {
 
     try {
       await authService.signUp(signupEmail, signupPassword, signupName, "admin");
-
+      
       // Auto login admin
       try {
         const profile = await authService.signIn(signupEmail, signupPassword);
@@ -466,9 +334,7 @@ function AdminDashboard() {
         setIsLoggedIn(true);
         setSuccess("Administrator account created and logged in!");
       } catch (loginErr) {
-        setSuccess(
-          "Administrator registration initiated! Please check your email to verify your account.",
-        );
+        setSuccess("Administrator registration initiated! Please check your email to verify your account.");
         setSignupName("");
         setSignupEmail("");
         setSignupPassword("");
@@ -505,13 +371,9 @@ function AdminDashboard() {
           {/* Left Side: Enterprise branding */}
           <div className="relative hidden md:flex flex-col justify-between p-8 text-primary-foreground bg-gradient-to-br from-primary via-primary-hover to-purple-accent overflow-hidden">
             <div className="absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-white via-transparent to-transparent" />
-
+            
             <div className="flex items-center gap-3 relative z-10 bg-white/90 p-2.5 rounded-2xl w-fit shadow-soft">
-              <img
-                src="/logo.png"
-                alt="THINKER PLACE Logo"
-                className="h-10 w-auto object-contain"
-              />
+              <img src="/logo.png" alt="THINKER PLACE Logo" className="h-10 w-auto object-contain" />
             </div>
 
             <div className="relative z-10 my-8">
@@ -522,8 +384,7 @@ function AdminDashboard() {
                 Supercharge your recruitment pipeline with AI.
               </h2>
               <p className="mt-4 text-sm opacity-80">
-                Automated screening, dynamic interviews, bias-free evaluations, and real-time
-                candidate analytics all in one unified dashboard.
+                Automated screening, dynamic interviews, bias-free evaluations, and real-time candidate analytics all in one unified dashboard.
               </p>
             </div>
 
@@ -558,9 +419,7 @@ function AdminDashboard() {
             <div className="w-full">
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                    Work Email
-                  </label>
+                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Work Email</label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -574,9 +433,7 @@ function AdminDashboard() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-                    Password
-                  </label>
+                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Password</label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -593,7 +450,58 @@ function AdminDashboard() {
                   Log In to Console
                 </Button>
               </form>
+
+              <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground font-semibold">Or continue with</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleGoogleLogin}
+                  className="w-full h-11 rounded-xl font-semibold gap-2 border-border shadow-soft bg-background hover:bg-muted/50"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24">
+                    <path
+                      fill="#4285F4"
+                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                    />
+                  </svg>
+                  Google
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleLinkedInLogin}
+                  className="w-full h-11 rounded-xl font-semibold gap-2 border-border shadow-soft bg-background hover:bg-muted/50"
+                >
+                  <svg className="h-4 w-4 fill-[#0A66C2]" viewBox="0 0 24 24">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+                  </svg>
+                  LinkedIn
+                </Button>
+              </div>
             </div>
+
 
             <div className="mt-6 border-t border-border pt-4 text-center">
               <span className="text-xs text-muted-foreground">Are you a candidate? </span>
@@ -612,51 +520,27 @@ function AdminDashboard() {
       {/* Mobile Sidebar Overlay */}
       {mobileSidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-background/80 backdrop-blur-sm animate-fade-in"
-            onClick={() => setMobileSidebarOpen(false)}
-          />
+          <div className="fixed inset-0 bg-background/80 backdrop-blur-sm animate-fade-in" onClick={() => setMobileSidebarOpen(false)} />
           <aside className="relative flex w-64 flex-col border-r border-border bg-card h-screen animate-in slide-in-from-left duration-200">
             <div className="flex items-center justify-between px-5 h-16 shrink-0 border-b border-border">
               <div className="flex items-center gap-3">
-                <img
-                  src="/logo.png"
-                  alt="THINKER PLACE Logo"
-                  className="h-11 w-auto object-contain"
-                />
+                <img src="/logo.png" alt="THINKER PLACE Logo" className="h-11 w-auto object-contain" />
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setMobileSidebarOpen(false)}
-                className="rounded-xl h-8 w-8"
-              >
+              <Button variant="ghost" size="icon" onClick={() => setMobileSidebarOpen(false)} className="rounded-xl h-8 w-8">
                 <X className="h-4 w-4" />
               </Button>
             </div>
             <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4 custom-scrollbar">
               {sidebar.map((g, i) => (
                 <div key={i}>
-                  {g.section && (
-                    <div className="px-3 pb-2 text-[10px] font-bold tracking-widest text-muted-foreground">
-                      {g.section}
-                    </div>
-                  )}
+                  {g.section && <div className="px-3 pb-2 text-[10px] font-bold tracking-widest text-muted-foreground">{g.section}</div>}
                   <ul className="space-y-1">
                     {g.items.map((it: any) => (
                       <li key={it.label}>
-                        <Link
-                          to={it.to}
-                          onClick={() => setMobileSidebarOpen(false)}
-                          className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${pathname === it.to ? "bg-primary text-primary-foreground shadow-soft" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"}`}
-                        >
+                        <Link to={it.to} onClick={() => setMobileSidebarOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${pathname === it.to ? "bg-primary text-primary-foreground shadow-soft" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"}`}>
                           <it.icon className="h-[18px] w-[18px] shrink-0" />
                           <span className="truncate flex-1">{it.label}</span>
-                          {it.badge && (
-                            <Badge className="bg-destructive text-destructive-foreground h-5 px-1.5 text-[10px]">
-                              {it.badge}
-                            </Badge>
-                          )}
+                          {it.badge && <Badge className="bg-destructive text-destructive-foreground h-5 px-1.5 text-[10px]">{it.badge}</Badge>}
                         </Link>
                       </li>
                     ))}
@@ -665,27 +549,16 @@ function AdminDashboard() {
               ))}
             </nav>
             <div className="p-3 border-t border-border space-y-2">
-              <Link
-                to="/admin/profile"
-                onClick={() => setMobileSidebarOpen(false)}
-                className="flex items-center gap-2 p-2 rounded-xl hover:bg-muted cursor-pointer transition"
-              >
+              <Link to="/admin/profile" onClick={() => setMobileSidebarOpen(false)} className="flex items-center gap-2 p-2 rounded-xl hover:bg-muted cursor-pointer transition">
                 <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground text-xs font-bold">
                   {currentUser.name.charAt(0)}
                 </div>
                 <div className="min-w-0 flex-1 text-left">
                   <div className="text-sm font-semibold truncate">{currentUser.name}</div>
-                  <div className="text-[11px] text-muted-foreground truncate">
-                    {currentUser.email}
-                  </div>
+                  <div className="text-[11px] text-muted-foreground truncate">{currentUser.email}</div>
                 </div>
               </Link>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLogout}
-                className="w-full justify-start gap-2 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
-              >
+              <Button variant="ghost" size="sm" onClick={handleLogout} className="w-full justify-start gap-2 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive">
                 <LogOut className="h-4 w-4" /> Sign Out
               </Button>
             </div>
@@ -701,25 +574,14 @@ function AdminDashboard() {
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-4 custom-scrollbar">
           {sidebar.map((g, i) => (
             <div key={i}>
-              {g.section && (
-                <div className="px-3 pb-2 text-[10px] font-bold tracking-widest text-muted-foreground">
-                  {g.section}
-                </div>
-              )}
+              {g.section && <div className="px-3 pb-2 text-[10px] font-bold tracking-widest text-muted-foreground">{g.section}</div>}
               <ul className="space-y-1">
                 {g.items.map((it: any) => (
                   <li key={it.label}>
-                    <Link
-                      to={it.to}
-                      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${pathname === it.to ? "bg-primary text-primary-foreground shadow-soft" : "text-foreground hover:bg-muted"}`}
-                    >
+                    <Link to={it.to} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${pathname === it.to ? "bg-primary text-primary-foreground shadow-soft" : "text-foreground hover:bg-muted"}`}>
                       <it.icon className="h-[18px] w-[18px] shrink-0" />
                       <span className="truncate flex-1">{it.label}</span>
-                      {it.badge && (
-                        <Badge className="bg-destructive text-destructive-foreground h-5 px-1.5 text-[10px]">
-                          {it.badge}
-                        </Badge>
-                      )}
+                      {it.badge && <Badge className="bg-destructive text-destructive-foreground h-5 px-1.5 text-[10px]">{it.badge}</Badge>}
                     </Link>
                   </li>
                 ))}
@@ -728,10 +590,7 @@ function AdminDashboard() {
           ))}
         </nav>
         <div className="p-3 border-t border-border space-y-2">
-          <Link
-            to="/admin/profile"
-            className="flex items-center gap-2 p-2 rounded-xl hover:bg-muted cursor-pointer transition"
-          >
+          <Link to="/admin/profile" className="flex items-center gap-2 p-2 rounded-xl hover:bg-muted cursor-pointer transition">
             <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground text-xs font-bold">
               {currentUser.name.charAt(0)}
             </div>
@@ -740,12 +599,7 @@ function AdminDashboard() {
               <div className="text-[11px] text-muted-foreground truncate">{currentUser.email}</div>
             </div>
           </Link>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            className="w-full justify-start gap-2 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
-          >
+          <Button variant="ghost" size="sm" onClick={handleLogout} className="w-full justify-start gap-2 rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive">
             <LogOut className="h-4 w-4" /> Sign Out
           </Button>
         </div>
@@ -754,80 +608,40 @@ function AdminDashboard() {
       <div className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden">
         {/* Top bar */}
         <header className="sticky top-0 z-30 bg-card/80 backdrop-blur-md border-b border-border">
-          <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 md:px-8 h-16">
-            <button
-              onClick={() => setMobileSidebarOpen(true)}
-              className="grid h-10 w-10 place-items-center rounded-xl hover:bg-muted"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <div className="relative min-w-0 max-w-2xl">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search candidates, jobs, skills..."
-                className="pl-10 pr-16 h-10 rounded-xl bg-muted/50 border-transparent"
-              />
-              <kbd className="hidden md:inline-flex absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-                Ctrl + K
-              </kbd>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center justify-between px-4 md:px-8 h-16">
+            <button onClick={() => setMobileSidebarOpen(true)} className="lg:hidden grid h-10 w-10 place-items-center rounded-xl hover:bg-muted"><Menu className="h-5 w-5"/></button>
+            <div className="hidden lg:block" />
+            <div className="flex items-center gap-2 shrink-0 ml-auto">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button className="rounded-xl gap-2">
-                    <Plus className="h-4 w-4" /> Create <ChevronDown className="h-4 w-4" />
-                  </Button>
+                  <Button className="rounded-xl gap-2"><Plus className="h-4 w-4"/> Create <ChevronDown className="h-4 w-4"/></Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="w-48 rounded-xl shadow-soft border-border"
-                >
-                  <DropdownMenuItem
-                    onClick={() => navigate({ to: "/admin/jobs" })}
-                    className="cursor-pointer gap-2 rounded-lg m-1"
-                  >
+                <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-soft border-border">
+                  <DropdownMenuItem onClick={() => navigate({ to: "/admin/jobs" })} className="cursor-pointer gap-2 rounded-lg m-1">
                     <Briefcase className="h-4 w-4 text-muted-foreground" /> New Job
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => navigate({ to: "/admin/candidates" })}
-                    className="cursor-pointer gap-2 rounded-lg m-1"
-                  >
+                  <DropdownMenuItem onClick={() => navigate({ to: "/admin/candidates" })} className="cursor-pointer gap-2 rounded-lg m-1">
                     <Users className="h-4 w-4 text-muted-foreground" /> New Candidate
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => navigate({ to: "/admin/interviews" })}
-                    className="cursor-pointer gap-2 rounded-lg m-1"
-                  >
+                  <DropdownMenuItem onClick={() => navigate({ to: "/admin/interviews" })} className="cursor-pointer gap-2 rounded-lg m-1">
                     <Video className="h-4 w-4 text-muted-foreground" /> Schedule Interview
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-
-              <Link
-                to="/admin/notifications"
-                className="relative grid h-10 w-10 place-items-center rounded-xl hover:bg-muted text-foreground transition"
-              >
-                <Bell className="h-[18px] w-[18px]" />
-                <span className="absolute top-1.5 right-1.5 h-4 w-4 grid place-items-center rounded-full bg-destructive text-[9px] font-bold text-destructive-foreground">
-                  8
-                </span>
+              
+              <Link to="/admin/notifications" className="relative grid h-10 w-10 place-items-center rounded-xl hover:bg-muted text-foreground transition">
+                <Bell className="h-[18px] w-[18px]"/>
+                {unreadNotifCount > 0 && (
+                  <span className="absolute top-1.5 right-1.5 h-4 w-4 grid place-items-center rounded-full bg-destructive text-[9px] font-bold text-destructive-foreground">{unreadNotifCount > 99 ? "99+" : unreadNotifCount}</span>
+                )}
               </Link>
-              <Link
-                to="/admin/calendar"
-                className="hidden sm:grid h-10 w-10 place-items-center rounded-xl hover:bg-muted text-foreground transition"
-              >
-                <Calendar className="h-[18px] w-[18px]" />
+              <Link to="/admin/calendar" className="hidden sm:grid h-10 w-10 place-items-center rounded-xl hover:bg-muted text-foreground transition">
+                <Calendar className="h-[18px] w-[18px]"/>
               </Link>
-              <button
-                onClick={() => toast.info("Email feature coming soon!")}
-                className="hidden sm:grid h-10 w-10 place-items-center rounded-xl hover:bg-muted text-foreground transition"
-              >
-                <Mail className="h-[18px] w-[18px]" />
-              </button>
-              <Link
-                to="/admin/profile"
-                className="ml-1 flex items-center gap-2 rounded-xl border border-border px-3 py-2 hover:bg-muted transition cursor-pointer"
-              >
+              <Link to="/admin/email-templates" className="hidden sm:grid h-10 w-10 place-items-center rounded-xl hover:bg-muted text-foreground transition">
+                <Mail className="h-[18px] w-[18px]"/>
+              </Link>
+              <Link to="/admin/profile" className="ml-1 flex items-center gap-2 rounded-xl border border-border px-3 py-2 hover:bg-muted transition cursor-pointer">
                 <div className="hidden sm:block text-xs">
                   <div className="font-semibold leading-tight">{currentUser.name}</div>
                   <div className="text-muted-foreground leading-tight">HR Admin</div>

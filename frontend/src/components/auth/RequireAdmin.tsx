@@ -46,8 +46,7 @@ export function RequireAdmin({ children }: RequireAdminProps) {
           <div className="space-y-2">
             <h1 className="text-2xl font-bold tracking-tight text-foreground">Access Denied</h1>
             <p className="text-sm text-muted-foreground">
-              Candidate registration is not permitted here. HR Administrator accounts must use a
-              corporate email address.
+              Candidate registration is not permitted here. HR Administrator accounts must use a corporate email address.
             </p>
           </div>
           <div className="pt-2">

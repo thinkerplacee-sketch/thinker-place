@@ -3,13 +3,7 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export type DifficultyLevel = "Easy" | "Intermediate" | "Advanced" | "Senior" | "Architect";
-export const DIFFICULTY_LEVELS: DifficultyLevel[] = [
-  "Easy",
-  "Intermediate",
-  "Advanced",
-  "Senior",
-  "Architect",
-];
+export const DIFFICULTY_LEVELS: DifficultyLevel[] = ["Easy", "Intermediate", "Advanced", "Senior", "Architect"];
 
 export interface InterviewMessage {
   role: "system" | "user" | "assistant";
@@ -20,29 +14,29 @@ export interface InterviewMessage {
 
 export interface SkillBlueprint {
   name: string;
-  category: string; // "technical", "behavioral", "domain"
+  category: string;        // "technical", "behavioral", "domain"
   priority: "required" | "preferred" | "bonus";
-  subTopics: string[]; // e.g. ["hooks", "context", "performance", "SSR"]
-  weight?: number; // Percentage weight (0-100)
+  subTopics: string[];     // e.g. ["hooks", "context", "performance", "SSR"]
+  weight?: number;         // Percentage weight (0-100)
 }
 
 export interface CompletionRule {
   type: "verify_skills" | "question_count" | "hybrid";
-  minQuestions: number; // Always ask at least this many
-  maxQuestions: number; // Never ask more than this many
-  skillsToVerify: string[]; // Stage complete when these are verified
+  minQuestions: number;       // Always ask at least this many
+  maxQuestions: number;       // Never ask more than this many
+  skillsToVerify: string[];   // Stage complete when these are verified
 }
 
 export interface StageBlueprint {
   name: string;
-  targetSkills: string[]; // Skills to verify in this stage
+  targetSkills: string[];       // Skills to verify in this stage
   completionRule: CompletionRule;
   targetDifficulty: DifficultyLevel;
 }
 
 export interface EvaluationCriterion {
   name: string;
-  weight: number; // 0-1, all weights should sum to ~1.0
+  weight: number;             // 0-1, all weights should sum to ~1.0
   description: string;
 }
 
@@ -70,17 +64,17 @@ export interface SkillEvidence {
 }
 
 export interface SkillRecord {
-  confidence: number; // 0-1.0
+  confidence: number;         // 0-1.0
   verified: boolean;
   evidence: SkillEvidence[];
   questionsAsked: number;
-  coverage?: number; // 0-100 percentage
+  coverage?: number;          // 0-100 percentage
 }
 
 export interface KnowledgeNode {
-  entity: string; // "Infosys", "CRM Project", "React"
+  entity: string;             // "Infosys", "CRM Project", "React"
   type: "company" | "project" | "technology" | "responsibility" | "achievement" | "metric";
-  connections: string[]; // Entities this node connects to
+  connections: string[];      // Entities this node connects to
   turn: number;
 }
 
@@ -88,8 +82,8 @@ export interface TopicCoverageNode {
   skill: string;
   subTopic: string;
   covered: boolean;
-  score: number; // 0-10
-  turn: number; // Turn when covered
+  score: number;              // 0-10
+  turn: number;               // Turn when covered
 }
 
 export interface PerformanceRecord {
@@ -163,22 +157,14 @@ export interface AnswerAnalysis {
 // ─── Event Store ───
 
 export type EventType =
-  | "INTERVIEW_STARTED"
-  | "BLUEPRINT_CREATED"
-  | "RUNTIME_INITIALIZED"
-  | "QUESTION_GENERATED"
-  | "ANSWER_RECEIVED"
-  | "SKILL_VERIFIED"
-  | "SKILL_WEAK"
-  | "EVIDENCE_ADDED"
+  | "INTERVIEW_STARTED" | "BLUEPRINT_CREATED" | "RUNTIME_INITIALIZED"
+  | "QUESTION_GENERATED" | "ANSWER_RECEIVED"
+  | "SKILL_VERIFIED" | "SKILL_WEAK" | "EVIDENCE_ADDED"
   | "KNOWLEDGE_NODE_ADDED"
-  | "DIFFICULTY_INCREASED"
-  | "DIFFICULTY_DECREASED"
-  | "STAGE_COMPLETED"
-  | "STAGE_ADVANCED"
+  | "DIFFICULTY_INCREASED" | "DIFFICULTY_DECREASED"
+  | "STAGE_COMPLETED" | "STAGE_ADVANCED"
   | "DUPLICATE_BLOCKED"
-  | "INTERVIEW_ENDED"
-  | "EVALUATION_GENERATED";
+  | "INTERVIEW_ENDED" | "EVALUATION_GENERATED";
 
 export interface InterviewEvent {
   id: string;
@@ -206,8 +192,7 @@ export interface HRDecisionReport {
 
 export interface AIInterviewEvaluation {
   overallScore: number;
-  recommendation:
-    "Strong Hire" | "Hire" | "Hold for Review" | "Needs Further Evaluation" | "Not Recommended";
+  recommendation: "Strong Hire" | "Hire" | "Hold for Review" | "Needs Further Evaluation" | "Not Recommended";
   technical: number;
   communication: number;
   leadership: number;

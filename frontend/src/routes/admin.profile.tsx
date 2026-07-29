@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { User, Mail, ShieldAlert, BadgeCheck, Save } from "lucide-react";
+import {
+  User, Mail, ShieldAlert, BadgeCheck, Save
+} from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/profile")({
@@ -34,35 +36,33 @@ function AdminProfile() {
 
     if (!profile) return;
     try {
-      // Update admin specific local storage so UI reflects changes
-      const adminUserRaw = localStorage.getItem("admin_user");
-      if (adminUserRaw) {
-        const adminUser = JSON.parse(adminUserRaw);
-        adminUser.name = name;
-        localStorage.setItem("admin_user", JSON.stringify(adminUser));
-      }
-
-      const adminSessionRaw = localStorage.getItem("thinker_place_admin_active_session");
-      if (adminSessionRaw) {
-        const adminSession = JSON.parse(adminSessionRaw);
-        adminSession.name = name;
-        localStorage.setItem("thinker_place_admin_active_session", JSON.stringify(adminSession));
+      const active = localStorage.getItem("thinker_place_active_session");
+      if (active) {
+        // Update mock local storage
+        const currentSession = JSON.parse(active);
+        currentSession.name = name;
+        localStorage.setItem("thinker_place_active_session", JSON.stringify(currentSession));
+        
+        // Also update simulated profiles list
+        const profilesRaw = localStorage.getItem("thinker_place_simulated_profiles") || "[]";
+        const profiles = JSON.parse(profilesRaw);
+        const updatedProfiles = profiles.map((p: any) => p.id === profile.id ? { ...p, name } : p);
+        localStorage.setItem("thinker_place_simulated_profiles", JSON.stringify(updatedProfiles));
       }
 
       // Also try live Supabase if connected
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+      const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
-        await supabase.from("profiles").update({ name }).eq("id", session.user.id);
+        await supabase
+          .from("profiles")
+          .update({ name })
+          .eq("id", session.user.id);
       }
 
-      toast.success("Profile updated successfully!");
-
+      toast.success("Profile updated successfully! Refreshing details...");
+      
       // Update state locally
       setProfile((prev: any) => ({ ...prev, name }));
-      // We force reload the window to update the layout (admin.tsx) which reads from localStorage on mount.
-      setTimeout(() => window.location.reload(), 1000);
     } catch (err: any) {
       toast.error(err.message || "Failed to update profile.");
     }
@@ -112,19 +112,12 @@ function AdminProfile() {
           <Card className="rounded-[2rem] border border-border shadow-soft bg-card overflow-hidden">
             <CardHeader className="border-b border-border bg-muted/10">
               <CardTitle className="text-sm font-bold">Personal Information</CardTitle>
-              <CardDescription className="text-xs">
-                Update your primary display details used across templates.
-              </CardDescription>
+              <CardDescription className="text-xs">Update your primary display details used across templates.</CardDescription>
             </CardHeader>
             <CardContent className="p-6">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label
-                    htmlFor="name"
-                    className="font-semibold text-xs text-muted-foreground uppercase"
-                  >
-                    Display Name
-                  </Label>
+                  <Label htmlFor="name" className="font-semibold text-xs text-muted-foreground uppercase">Display Name</Label>
                   <Input
                     id="name"
                     required
@@ -135,12 +128,7 @@ function AdminProfile() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label
-                    htmlFor="email"
-                    className="font-semibold text-xs text-muted-foreground uppercase"
-                  >
-                    Email Address (Read-Only)
-                  </Label>
+                  <Label htmlFor="email" className="font-semibold text-xs text-muted-foreground uppercase">Email Address (Read-Only)</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -154,10 +142,7 @@ function AdminProfile() {
                   </div>
                 </div>
 
-                <Button
-                  type="submit"
-                  className="rounded-xl gap-2 shadow-soft h-11 w-full sm:w-auto font-bold px-6"
-                >
+                <Button type="submit" className="rounded-xl gap-2 shadow-soft h-11 w-full sm:w-auto font-bold px-6">
                   <Save className="h-4 w-4" /> Save Profile Details
                 </Button>
               </form>
@@ -168,3 +153,4 @@ function AdminProfile() {
     </main>
   );
 }
+

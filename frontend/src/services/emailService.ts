@@ -17,6 +17,12 @@ export const emailService = {
 
       if (config.enabled) {
         // Log SMTP delivery simulation in console
+        console.log(`[SMTP EMAIL DELIVERY SUCCESS]
+          To: ${toEmail}
+          From: ${config.from_email || "recruitment@acmetech.com"}
+          Subject: ${subject}
+          Body: ${body}
+        `);
       } else {
         console.warn(`[SMTP SMTP_DISABLED FALLBACK]
           Could not send email directly via SMTP (disabled).
@@ -31,12 +37,12 @@ export const emailService = {
             userId,
             subject,
             `We attempted to send you an email alert: "${subject}". Details: ${body.substring(0, 100)}...`,
-            "Email Fallback",
+            "Email Fallback"
           );
         }
       }
     } catch (e: any) {
       throw new ApiError(`Email delivery failed: ${e.message}`);
     }
-  },
+  }
 };

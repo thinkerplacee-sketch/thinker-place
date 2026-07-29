@@ -18,14 +18,9 @@ export function useNotifications(userId?: string) {
 
   useRealtimeSubscription("notifications", ["notifications", activeUserId]);
 
-  const {
-    data: notifications = [],
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: notifications = [], isLoading, error } = useQuery({
     queryKey: ["notifications", activeUserId],
-    queryFn: () =>
-      activeUserId ? notificationService.getNotifications(activeUserId) : Promise.resolve([]),
+    queryFn: () => (activeUserId ? notificationService.getNotifications(activeUserId) : Promise.resolve([])),
     enabled: !!activeUserId,
   });
 

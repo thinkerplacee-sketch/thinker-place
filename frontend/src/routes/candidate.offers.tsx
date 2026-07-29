@@ -8,9 +8,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Check, X, FileCheck2, Building2, Calendar, Wallet, ShieldAlert, Eye } from "lucide-react";
 import { toast } from "sonner";
-
+import { isPlaceholderMode, localDB } from "@/services/localDatabase";
 import { offerService } from "@/services/offerService";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/candidate/offers")({ component: Offers });
 
@@ -19,26 +24,37 @@ function Offers() {
   const [selectedOfferForView, setSelectedOfferForView] = React.useState<any>(null);
 
   // Query offers matching candidate application IDs
-  const {
-    data: offers = [],
-    isLoading: offersLoading,
-    refetch,
-  } = useQuery({
+  const { data: offers = [], isLoading: offersLoading, refetch } = useQuery({
     queryKey: ["candidateOffers", applications],
     queryFn: async () => {
       if (applications.length === 0) return [];
       const appIds = applications.map((app) => app.id);
 
+      if (isPlaceholderMode()) {
+        const allOffers = localDB.getTable("thinker_place_offers");
+        const allJobs = localDB.getTable("thinker_place_jobs");
+        return allOffers
+          .filter((o: any) => appIds.includes(o.application_id))
+          .map((o: any) => {
+            const app = applications.find((a: any) => a.id === o.application_id);
+            const job = allJobs.find((j: any) => j.id === app?.job_id);
+            return {
+              ...o,
+              applications: {
+                jobs: { title: job?.title || "Unknown Role", department: job?.department || "", location: job?.location || "" }
+              }
+            };
+          });
+      }
+
       const { data, error } = await supabase
         .from("offer_letters")
-        .select(
-          `
+        .select(`
           *,
           applications:application_id(
             jobs:job_id(title, department, location)
           )
-        `,
-        )
+        `)
         .in("application_id", appIds);
       if (error) throw error;
       return data || [];
@@ -47,9 +63,7 @@ function Offers() {
   });
 
   const handleAccept = async (offerId: string) => {
-    const signature = window.prompt(
-      "Please type your full name to digitally sign the offer letter:",
-    );
+    const signature = window.prompt("Please type your full name to digitally sign the offer letter:");
     if (!signature) {
       toast.warning("Digital signature is required to accept the offer package.");
       return;
@@ -82,10 +96,7 @@ function Offers() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Offer Letters"
-        subtitle="Review, accept or reject your corporate offers."
-      />
+      <PageHeader title="Offer Letters" subtitle="Review, accept or reject your corporate offers." />
 
       {isLoadingTotal ? (
         <div className="py-12 text-center space-y-4">
@@ -109,12 +120,8 @@ function Offers() {
                         <FileCheck2 className="h-6 w-6" />
                       </div>
                       <div className="min-w-0">
-                        <div className="font-bold text-lg truncate">
-                          {o.applications?.jobs?.title}
-                        </div>
-                        <div className="text-sm text-muted-foreground truncate">
-                          {o.applications?.jobs?.department}
-                        </div>
+                        <div className="font-bold text-lg truncate">{o.applications?.jobs?.title}</div>
+                        <div className="text-sm text-muted-foreground truncate">{o.applications?.jobs?.department}</div>
                       </div>
                       <StatusBadge status="Pending" />
                     </div>
@@ -135,26 +142,19 @@ function Offers() {
                       </div>
                     </dl>
                     <div className="mt-4">
-                      <Button
-                        onClick={() => setSelectedOfferForView(o)}
-                        variant="outline"
+                      <Button 
+                        onClick={() => setSelectedOfferForView(o)} 
+                        variant="outline" 
                         className="w-full rounded-xl gap-2 h-10 border-primary/20 hover:bg-primary/5 text-primary text-xs font-bold"
                       >
                         <Eye className="h-4 w-4" /> View Offer Letter Document
                       </Button>
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-2">
-                      <Button
-                        variant="outline"
-                        onClick={() => handleReject(o.id)}
-                        className="rounded-xl gap-2 text-destructive hover:bg-destructive/10 border-destructive/20 h-10"
-                      >
+                      <Button variant="outline" onClick={() => handleReject(o.id)} className="rounded-xl gap-2 text-destructive hover:bg-destructive/10 border-destructive/20 h-10">
                         <X className="h-4 w-4" /> Reject
                       </Button>
-                      <Button
-                        onClick={() => handleAccept(o.id)}
-                        className="rounded-xl gap-2 bg-success hover:bg-success/90 text-white h-10"
-                      >
+                      <Button onClick={() => handleAccept(o.id)} className="rounded-xl gap-2 bg-success hover:bg-success/90 text-white h-10">
                         <Check className="h-4 w-4" /> Accept & Sign
                       </Button>
                     </div>
@@ -182,25 +182,12 @@ function Offers() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="font-semibold truncate">{o.applications?.jobs?.title}</div>
-                      <div className="text-xs text-muted-foreground">
-                        Compensation: {o.salary} · Joined: {o.start_date}
-                      </div>
+                      <div className="text-xs text-muted-foreground">Compensation: {o.salary} · Joined: {o.start_date}</div>
                       {o.digital_signature && (
-                        <div className="text-[10px] text-muted-foreground mt-1">
-                          Signed as:{" "}
-                          <span className="font-mono font-bold text-foreground">
-                            {o.digital_signature}
-                          </span>
-                        </div>
+                        <div className="text-[10px] text-muted-foreground mt-1">Signed as: <span className="font-mono font-bold text-foreground">{o.digital_signature}</span></div>
                       )}
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setSelectedOfferForView(o)}
-                      className="text-muted-foreground hover:text-primary rounded-full"
-                      title="View Document"
-                    >
+                    <Button variant="ghost" size="icon" onClick={() => setSelectedOfferForView(o)} className="text-muted-foreground hover:text-primary rounded-full" title="View Document">
                       <Eye className="h-4 w-4" />
                     </Button>
                     <StatusBadge status={o.status} />
@@ -213,10 +200,7 @@ function Offers() {
       )}
 
       {/* View Offer Letter Dialog */}
-      <Dialog
-        open={!!selectedOfferForView}
-        onOpenChange={(open) => !open && setSelectedOfferForView(null)}
-      >
+      <Dialog open={!!selectedOfferForView} onOpenChange={(open) => !open && setSelectedOfferForView(null)}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-[2rem] border-border shadow-elevate p-6">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold flex items-center gap-2">
@@ -228,27 +212,19 @@ function Offers() {
             <div className="space-y-6 mt-4">
               <div className="border border-border rounded-2xl p-8 bg-white text-slate-800 shadow-inner flex flex-col justify-between font-sans relative overflow-hidden">
                 <div className="absolute inset-0 pointer-events-none opacity-[0.03] bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:16px_16px]" />
-
+                
                 <div className="border-b-2 border-slate-200 pb-4 flex justify-between items-start z-10">
                   <div>
-                    <h3 className="font-bold text-xl tracking-tight text-slate-900 uppercase">
-                      OFFER DOCUMENT
-                    </h3>
-                    <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-0.5">
-                      Corporate HR Department
-                    </p>
+                    <h3 className="font-bold text-xl tracking-tight text-slate-900 uppercase">OFFER DOCUMENT</h3>
+                    <p className="text-[10px] text-slate-500 uppercase tracking-widest mt-0.5">Corporate HR Department</p>
                   </div>
                   <div className="text-right text-[10px] text-slate-400 font-mono">
-                    REF: OFF-
-                    {selectedOfferForView.id
-                      ? selectedOfferForView.id.substring(0, 8).toUpperCase()
-                      : "TEMP"}
+                    REF: OFF-{selectedOfferForView.id ? selectedOfferForView.id.substring(0, 8).toUpperCase() : "TEMP"}
                   </div>
                 </div>
 
                 <div className="my-6 text-xs text-slate-700 space-y-4 leading-relaxed z-10 whitespace-pre-line">
-                  {selectedOfferForView.file_path ||
-                    `Dear Candidate,
+                  {selectedOfferForView.file_path || `Dear Candidate,
 
 We are pleased to offer you employment.
 Base Annual Package: ${selectedOfferForView.salary}
@@ -257,10 +233,7 @@ Joining Date: ${selectedOfferForView.start_date}`}
               </div>
 
               <div className="flex gap-2">
-                <Button
-                  onClick={() => setSelectedOfferForView(null)}
-                  className="w-full rounded-xl h-11 font-semibold bg-primary text-white shadow-soft"
-                >
+                <Button onClick={() => setSelectedOfferForView(null)} className="w-full rounded-xl h-11 font-semibold bg-primary text-white shadow-soft">
                   Close Document
                 </Button>
               </div>
@@ -271,3 +244,4 @@ Joining Date: ${selectedOfferForView.start_date}`}
     </div>
   );
 }
+

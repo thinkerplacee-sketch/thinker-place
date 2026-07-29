@@ -25,10 +25,7 @@ function JobCard({ j, onApply }: { j: any; onApply: (id: string) => void }) {
             <div className="flex items-center gap-2 flex-wrap">
               <div className="font-semibold truncate">{j.title}</div>
               {j.status === "Published" && (
-                <Badge
-                  className="rounded-full bg-success/15 text-success border-transparent h-5 text-[10px]"
-                  variant="outline"
-                >
+                <Badge className="rounded-full bg-success/15 text-success border-transparent h-5 text-[10px]" variant="outline">
                   Active
                 </Badge>
               )}
@@ -61,9 +58,7 @@ function JobCard({ j, onApply }: { j: any; onApply: (id: string) => void }) {
             ))}
         </div>
         <div className="mt-4 pt-4 border-t border-border grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-          <div className="text-sm font-bold text-success truncate">
-            {j.salary_range || "Market Rate"}
-          </div>
+          <div className="text-sm font-bold text-success truncate">{j.salary_range || "Market Rate"}</div>
           <div className="flex gap-2 shrink-0">
             <Link to="/candidate/jobs/$jobId" params={{ jobId: j.id }}>
               <Button size="sm" variant="outline" className="rounded-xl">
@@ -87,8 +82,9 @@ function Jobs() {
   const [searchQuery, setSearchQuery] = React.useState("");
   const [currentUser, setCurrentUser] = React.useState<any>(null);
 
+
   React.useEffect(() => {
-    authService.getCurrentSessionProfile().then((profile) => {
+    authService.getCurrentSessionProfile().then(profile => {
       if (profile && profile.role === "candidate") {
         setCurrentUser(profile);
       }
@@ -100,7 +96,7 @@ function Jobs() {
   });
 
   const { apply, applications } = useApplications(
-    currentUser ? { candidateId: currentUser.id } : undefined,
+    currentUser ? { candidateId: currentUser.id } : undefined
   );
 
   const router = useRouter();
@@ -118,10 +114,7 @@ function Jobs() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Job Portal"
-        subtitle="Discover open opportunities matched to your profile."
-      />
+      <PageHeader title="Job Portal" subtitle="Discover open opportunities matched to your profile." />
 
       {/* Search Bar */}
       <Card className="rounded-2xl border-border shadow-soft">
@@ -153,9 +146,7 @@ function Jobs() {
             </div>
             <div className="space-y-1">
               <h4 className="font-semibold text-xs">No active positions open</h4>
-              <p className="text-[11px] text-muted-foreground">
-                Check back later or search for other opportunities.
-              </p>
+              <p className="text-[11px] text-muted-foreground">Check back later or search for other opportunities.</p>
             </div>
           </div>
         ) : (
@@ -169,3 +160,4 @@ function Jobs() {
     </div>
   );
 }
+

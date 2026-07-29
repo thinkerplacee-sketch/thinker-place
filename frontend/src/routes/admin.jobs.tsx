@@ -31,15 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Plus,
-  Search,
-  Copy,
-  Trash2,
-  Edit,
-  Briefcase,
-  Building2,
-  MapPin,
-  Sparkles,
+  Plus, Search, Copy, Trash2, Edit, Briefcase, Building2, MapPin, Sparkles
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -206,9 +198,7 @@ function AdminJobs() {
             </div>
             <div className="space-y-1">
               <h3 className="font-semibold text-sm">No jobs found</h3>
-              <p className="text-xs text-muted-foreground">
-                Create a new posting to populate the directory.
-              </p>
+              <p className="text-xs text-muted-foreground">Create a new posting to populate the directory.</p>
             </div>
             <Button variant="outline" onClick={handleOpenCreate} className="rounded-xl">
               Create Job Posting
@@ -229,28 +219,20 @@ function AdminJobs() {
               </TableHeader>
               <TableBody>
                 {filteredJobs.map((job) => (
-                  <TableRow
-                    key={job.id}
-                    className="border-b border-border hover:bg-muted/40 transition"
-                  >
+                  <TableRow key={job.id} className="border-b border-border hover:bg-muted/40 transition">
                     <TableCell className="font-semibold text-foreground align-middle">
                       <div className="flex items-center gap-2">
                         <span className="truncate">{job.title}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-muted-foreground align-middle">
-                      {job.department}
-                    </TableCell>
+                    <TableCell className="text-muted-foreground align-middle">{job.department}</TableCell>
                     <TableCell className="text-muted-foreground align-middle">
                       <div className="flex items-center gap-1.5 text-xs">
                         <MapPin className="h-3.5 w-3.5" /> {job.location}
                       </div>
                     </TableCell>
                     <TableCell className="align-middle">
-                      <Badge
-                        variant="outline"
-                        className="rounded-full border-border bg-muted/40 font-medium"
-                      >
+                      <Badge variant="outline" className="rounded-full border-border bg-muted/40 font-medium">
                         {job.type}
                       </Badge>
                     </TableCell>
@@ -260,8 +242,8 @@ function AdminJobs() {
                           job.status === "Published"
                             ? "bg-success/15 text-success"
                             : job.status === "Draft"
-                              ? "bg-warning/15 text-warning"
-                              : "bg-destructive/15 text-destructive"
+                            ? "bg-warning/15 text-warning"
+                            : "bg-destructive/15 text-destructive"
                         }`}
                       >
                         {job.status}
@@ -318,12 +300,7 @@ function AdminJobs() {
           <form onSubmit={handleSubmit} className="space-y-4 pt-2">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label
-                  htmlFor="title"
-                  className="font-semibold text-xs text-muted-foreground uppercase"
-                >
-                  Job Title
-                </Label>
+                <Label htmlFor="title" className="font-semibold text-xs text-muted-foreground uppercase">Job Title</Label>
                 <Input
                   id="title"
                   required
@@ -334,12 +311,7 @@ function AdminJobs() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label
-                  htmlFor="department"
-                  className="font-semibold text-xs text-muted-foreground uppercase"
-                >
-                  Department
-                </Label>
+                <Label htmlFor="department" className="font-semibold text-xs text-muted-foreground uppercase">Department</Label>
                 <Input
                   id="department"
                   required
@@ -353,12 +325,7 @@ function AdminJobs() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label
-                  htmlFor="location"
-                  className="font-semibold text-xs text-muted-foreground uppercase"
-                >
-                  Location
-                </Label>
+                <Label htmlFor="location" className="font-semibold text-xs text-muted-foreground uppercase">Location</Label>
                 <Input
                   id="location"
                   required
@@ -369,12 +336,7 @@ function AdminJobs() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label
-                  htmlFor="type"
-                  className="font-semibold text-xs text-muted-foreground uppercase"
-                >
-                  Employment Type
-                </Label>
+                <Label htmlFor="type" className="font-semibold text-xs text-muted-foreground uppercase">Employment Type</Label>
                 <Select value={type} onValueChange={(val: any) => setType(val)}>
                   <SelectTrigger className="rounded-xl border-border bg-muted/20">
                     <SelectValue />
@@ -391,12 +353,7 @@ function AdminJobs() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label
-                  htmlFor="exp"
-                  className="font-semibold text-xs text-muted-foreground uppercase"
-                >
-                  Experience Level
-                </Label>
+                <Label htmlFor="exp" className="font-semibold text-xs text-muted-foreground uppercase">Experience Level</Label>
                 <Input
                   id="exp"
                   required
@@ -409,12 +366,7 @@ function AdminJobs() {
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="desc"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Job Description
-              </Label>
+              <Label htmlFor="desc" className="font-semibold text-xs text-muted-foreground uppercase">Job Description</Label>
               <Textarea
                 id="desc"
                 required
@@ -426,12 +378,7 @@ function AdminJobs() {
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="reqs"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Requirements (comma-separated skills)
-              </Label>
+              <Label htmlFor="reqs" className="font-semibold text-xs text-muted-foreground uppercase">Requirements (comma-separated skills)</Label>
               <Textarea
                 id="reqs"
                 required
@@ -440,18 +387,11 @@ function AdminJobs() {
                 onChange={(e) => setRequirements(e.target.value)}
                 className="rounded-xl border-border bg-muted/20 h-20"
               />
-              <span className="text-[10px] text-muted-foreground">
-                List key technologies candidates must match during resume screening.
-              </span>
+              <span className="text-[10px] text-muted-foreground">List key technologies candidates must match during resume screening.</span>
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="status"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Publishing Status
-              </Label>
+              <Label htmlFor="status" className="font-semibold text-xs text-muted-foreground uppercase">Publishing Status</Label>
               <Select value={status} onValueChange={(val: JobStatusType) => setStatus(val)}>
                 <SelectTrigger className="rounded-xl border-border bg-muted/20">
                   <SelectValue />
@@ -465,12 +405,7 @@ function AdminJobs() {
             </div>
 
             <DialogFooter className="pt-2 flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setDialogOpen(false)}
-                className="rounded-xl flex-1"
-              >
+              <Button type="button" variant="outline" onClick={() => setDialogOpen(false)} className="rounded-xl flex-1">
                 Cancel
               </Button>
               <Button type="submit" className="rounded-xl flex-1 shadow-soft">

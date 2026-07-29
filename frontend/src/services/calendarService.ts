@@ -28,9 +28,7 @@ export const calendarService = {
     return data as CalendarEventData[];
   },
 
-  async createEvent(
-    event: Omit<CalendarEventData, "id" | "created_at" | "updated_at">,
-  ): Promise<CalendarEventData> {
+  async createEvent(event: Omit<CalendarEventData, "id" | "created_at" | "updated_at">): Promise<CalendarEventData> {
     const { data, error } = await supabase
       .from("calendar_events")
       .insert([event])
@@ -44,10 +42,13 @@ export const calendarService = {
   },
 
   async deleteEvent(id: string): Promise<void> {
-    const { error } = await supabase.from("calendar_events").delete().eq("id", id);
+    const { error } = await supabase
+      .from("calendar_events")
+      .delete()
+      .eq("id", id);
 
     if (error) {
       throw new ApiError(error.message);
     }
-  },
+  }
 };

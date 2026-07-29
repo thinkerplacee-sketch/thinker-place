@@ -28,39 +28,29 @@ export const auditService = {
 
   async logAction(action: string, details?: any): Promise<void> {
     try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+      const { data: { session } } = await supabase.auth.getSession();
       const userId = session?.user?.id || null;
 
       let browser = "Server Side";
       let device = "Desktop";
-      const ipAddress = "127.0.0.1";
+      let ipAddress = "127.0.0.1";
 
       if (typeof window !== "undefined") {
         const ua = window.navigator.userAgent;
-        browser = ua.includes("Chrome")
-          ? "Chrome"
-          : ua.includes("Firefox")
-            ? "Firefox"
-            : ua.includes("Safari")
-              ? "Safari"
-              : "Other Browser";
+        browser = ua.includes("Chrome") ? "Chrome" : ua.includes("Firefox") ? "Firefox" : ua.includes("Safari") ? "Safari" : "Other Browser";
         device = ua.includes("Mobi") ? "Mobile" : "Desktop";
       }
 
-      await supabase.from("audit_logs").insert([
-        {
-          user_id: userId,
-          action,
-          details,
-          ip_address: ipAddress,
-          browser,
-          device,
-        },
-      ]);
+      await supabase.from("audit_logs").insert([{
+        user_id: userId,
+        action,
+        details,
+        ip_address: ipAddress,
+        browser,
+        device
+      }]);
     } catch (e) {
       console.warn("Audit logger warning: Failed to record audit action in DB.", e);
     }
-  },
+  }
 };

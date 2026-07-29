@@ -5,14 +5,9 @@ import { resumeService } from "@/services/resumeService";
 export function useResume(applicationId?: string) {
   const queryClient = useQueryClient();
 
-  const {
-    data: resume = null,
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: resume = null, isLoading, error } = useQuery({
     queryKey: ["resume", applicationId],
-    queryFn: () =>
-      applicationId ? resumeService.getResumeByApplicationId(applicationId) : Promise.resolve(null),
+    queryFn: () => (applicationId ? resumeService.getResumeByApplicationId(applicationId) : Promise.resolve(null)),
     enabled: !!applicationId,
   });
 

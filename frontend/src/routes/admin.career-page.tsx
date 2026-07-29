@@ -1,13 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import * as React from "react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardFooter,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -33,12 +26,8 @@ function AdminCareerPage() {
   return (
     <main className="flex-1 p-4 md:p-8 space-y-6 w-full max-w-full overflow-y-auto">
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2">
-          <Globe className="h-6 w-6 text-primary" /> Career Page Configuration
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Configure layout options and content for your public job board.
-        </p>
+        <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2"><Globe className="h-6 w-6 text-primary"/> Career Page Configuration</h1>
+        <p className="text-sm text-muted-foreground mt-1">Configure layout options and content for your public job board.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-4xl">
@@ -82,29 +71,21 @@ function AdminCareerPage() {
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label className="text-base">Show Employee Testimonials</Label>
-                <div className="text-sm text-muted-foreground">
-                  Display feedback from current team members.
-                </div>
+                <div className="text-sm text-muted-foreground">Display feedback from current team members.</div>
               </div>
               <Switch defaultChecked />
             </div>
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
                 <Label className="text-base">Enable One-Click Apply</Label>
-                <div className="text-sm text-muted-foreground">
-                  Let candidates apply using LinkedIn or Google.
-                </div>
+                <div className="text-sm text-muted-foreground">Let candidates apply using LinkedIn or Google.</div>
               </div>
               <Switch defaultChecked />
             </div>
           </CardContent>
           <CardFooter className="bg-muted/30 border-t border-border p-4 flex justify-end rounded-b-2xl">
             <Button onClick={handleSave} disabled={loading} className="gap-2 rounded-xl">
-              {loading ? (
-                <div className="h-4 w-4 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
-              ) : (
-                <Save className="h-4 w-4" />
-              )}
+              {loading ? <div className="h-4 w-4 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin"/> : <Save className="h-4 w-4" />}
               Save Changes
             </Button>
           </CardFooter>

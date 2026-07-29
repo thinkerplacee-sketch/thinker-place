@@ -7,7 +7,7 @@ import { InterviewBlueprint, InterviewRuntime, HRDecisionReport } from "../model
 export function evaluateHiringDecision(
   blueprint: InterviewBlueprint,
   runtime: InterviewRuntime,
-  override?: { recommendation: "Proceed" | "Hold" | "Reject"; reason: string },
+  override?: { recommendation: "Proceed" | "Hold" | "Reject"; reason: string }
 ): HRDecisionReport {
   // If a recruiter override is present, apply it immediately
   if (override) {
@@ -17,7 +17,7 @@ export function evaluateHiringDecision(
       reason: `[HR Human Override Applied]: ${override.reason}`,
       recommendedLevel: blueprint.role,
       missingSkills: [],
-      trainingRecommendation: [],
+      trainingRecommendation: []
     };
   }
 
@@ -28,8 +28,8 @@ export function evaluateHiringDecision(
       confidence: 0,
       reason: "No interview turns completed. Cannot formulate a hiring decision.",
       recommendedLevel: blueprint.role,
-      missingSkills: blueprint.skills.filter((s) => s.priority === "required").map((s) => s.name),
-      trainingRecommendation: ["Complete full technical assessment"],
+      missingSkills: blueprint.skills.filter(s => s.priority === "required").map(s => s.name),
+      trainingRecommendation: ["Complete full technical assessment"]
     };
   }
 
@@ -41,15 +41,14 @@ export function evaluateHiringDecision(
     .filter(([_, record]) => record.verified)
     .map(([name]) => name);
 
-  const requiredSkills = blueprint.skills.filter((s) => s.priority === "required");
+  const requiredSkills = blueprint.skills.filter(s => s.priority === "required");
   const missingSkills = requiredSkills
-    .filter((s) => !verifiedSkills.some((vs) => vs.toLowerCase() === s.name.toLowerCase()))
-    .map((s) => s.name);
+    .filter(s => !verifiedSkills.some(vs => vs.toLowerCase() === s.name.toLowerCase()))
+    .map(s => s.name);
 
   // Determine recommendation based on score, confidence, and missing skills
   let recommendation: "Proceed" | "Hold" | "Reject" = "Proceed";
-  let reason =
-    "Candidate demonstrated solid domain competency and verified critical technical skills.";
+  let reason = "Candidate demonstrated solid domain competency and verified critical technical skills.";
   const trainingRecommendation: string[] = [];
 
   if (avgScore < 4.5) {
@@ -64,7 +63,7 @@ export function evaluateHiringDecision(
   }
 
   // Confidence calibration check: if LLM evaluation confidence was low, soften recommendation
-  if (avgConfidence < 0.6 && recommendation === "Proceed") {
+  if (avgConfidence < 0.60 && recommendation === "Proceed") {
     recommendation = "Hold";
     reason = `[Confidence Escalation]: AI evaluation confidence was low (${(avgConfidence * 100).toFixed(0)}%). Human recruiter review required before proceeding.`;
   }
@@ -95,6 +94,6 @@ export function evaluateHiringDecision(
     reason,
     recommendedLevel,
     missingSkills,
-    trainingRecommendation,
+    trainingRecommendation
   };
 }

@@ -13,13 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  ShieldCheck,
-  ShieldAlert,
-  Clock,
-  Terminal,
-  Globe,
-  ChevronLeft,
-  ChevronRight,
+  ShieldCheck, ShieldAlert, Clock, Terminal, Globe, ChevronLeft, ChevronRight
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/audit-logs")({
@@ -30,22 +24,27 @@ const ITEMS_PER_PAGE = 10;
 
 function AdminAuditLogs() {
   const [currentPage, setCurrentPage] = React.useState(1);
-
-  const {
-    data: allLogs = [],
-    isLoading,
-    error,
-  } = useQuery({
+  
+  const { data: allLogs = [], isLoading, error } = useQuery({
     queryKey: ["auditLogs"],
     queryFn: async () => {
+      const isConfigured = !supabase.supabaseUrl?.includes("placeholder");
+      if (!isConfigured) {
+        const localDBModule = await import("@/services/localDatabase");
+        const logs = localDBModule.localDB.getTable("thinker_place_audit_logs") || [];
+        const profiles = localDBModule.localDB.getTable("thinker_place_profiles") || [];
+        return logs.map(log => ({
+          ...log,
+          profiles: profiles.find(p => p.id === log.actor_id) || { name: "System Admin", email: "thinkerplacee@gmail.com" }
+        })).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      }
+      
       const { data, error: dbErr } = await supabase
         .from("audit_logs")
-        .select(
-          `
+        .select(`
           *,
           profiles:admin_id(name, email)
-        `,
-        )
+        `)
         .order("created_at", { ascending: false });
       if (dbErr) throw dbErr;
       return data || [];
@@ -59,11 +58,11 @@ function AdminAuditLogs() {
   const logs = allLogs.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   const handlePrevPage = () => {
-    setCurrentPage((prev) => Math.max(1, prev - 1));
+    setCurrentPage(prev => Math.max(1, prev - 1));
   };
 
   const handleNextPage = () => {
-    setCurrentPage((prev) => Math.min(totalPages, prev + 1));
+    setCurrentPage(prev => Math.min(totalPages, prev + 1));
   };
 
   return (
@@ -97,9 +96,7 @@ function AdminAuditLogs() {
             </div>
             <div className="space-y-1">
               <h3 className="font-semibold text-sm">Audit trail is currently empty</h3>
-              <p className="text-xs text-muted-foreground">
-                Actions completed by recruiters will generate logs here.
-              </p>
+              <p className="text-xs text-muted-foreground">Actions completed by recruiters will generate logs here.</p>
             </div>
           </div>
         ) : (
@@ -117,10 +114,7 @@ function AdminAuditLogs() {
                 </TableHeader>
                 <TableBody>
                   {logs.map((log: any) => (
-                    <TableRow
-                      key={log.id}
-                      className="border-b border-border hover:bg-muted/40 transition"
-                    >
+                    <TableRow key={log.id} className="border-b border-border hover:bg-muted/40 transition">
                       <TableCell className="align-middle text-muted-foreground text-xs font-medium">
                         <div className="flex items-center gap-1.5">
                           <Clock className="h-3.5 w-3.5 text-muted-foreground" />
@@ -140,13 +134,8 @@ function AdminAuditLogs() {
                       <TableCell className="align-middle">
                         <div className="text-xs text-foreground font-medium">{log.action}</div>
                         {log.details && (
-                          <div
-                            className="text-[10px] text-muted-foreground max-w-md truncate"
-                            title={JSON.stringify(log.details)}
-                          >
-                            {typeof log.details === "object"
-                              ? JSON.stringify(log.details)
-                              : log.details}
+                          <div className="text-[10px] text-muted-foreground max-w-md truncate" title={JSON.stringify(log.details)}>
+                            {typeof log.details === "object" ? JSON.stringify(log.details) : log.details}
                           </div>
                         )}
                       </TableCell>
@@ -156,10 +145,7 @@ function AdminAuditLogs() {
                         </div>
                       </TableCell>
                       <TableCell className="align-middle">
-                        <Badge
-                          variant="outline"
-                          className="rounded-full text-[9px] uppercase font-bold bg-muted/40"
-                        >
+                        <Badge variant="outline" className="rounded-full text-[9px] uppercase font-bold bg-muted/40">
                           {log.entity_type || "SYSTEM"}
                         </Badge>
                       </TableCell>
@@ -173,11 +159,7 @@ function AdminAuditLogs() {
             {totalPages > 1 && (
               <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-muted/30">
                 <div className="text-sm text-muted-foreground">
-                  Showing <span className="font-semibold">{startIndex + 1}</span> to{" "}
-                  <span className="font-semibold">
-                    {Math.min(startIndex + ITEMS_PER_PAGE, allLogs.length)}
-                  </span>{" "}
-                  of <span className="font-semibold">{allLogs.length}</span> logs
+                  Showing <span className="font-semibold">{startIndex + 1}</span> to <span className="font-semibold">{Math.min(startIndex + ITEMS_PER_PAGE, allLogs.length)}</span> of <span className="font-semibold">{allLogs.length}</span> logs
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
@@ -190,7 +172,7 @@ function AdminAuditLogs() {
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
                   <div className="flex items-center gap-1">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                       <Button
                         key={page}
                         variant={currentPage === page ? "default" : "outline"}

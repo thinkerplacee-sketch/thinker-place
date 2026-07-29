@@ -4,11 +4,7 @@ import { ApplicationStatusType } from "@/constants";
 import { useRealtimeSubscription } from "./useRealtimeSubscription";
 import { authService } from "@/services/authService";
 
-export function useApplications(filters?: {
-  jobId?: string;
-  candidateId?: string;
-  status?: ApplicationStatusType;
-}) {
+export function useApplications(filters?: { jobId?: string; candidateId?: string; status?: ApplicationStatusType }) {
   const queryClient = useQueryClient();
 
   useRealtimeSubscription("applications", ["applications"]);
@@ -24,12 +20,7 @@ export function useApplications(filters?: {
     activeFilters.candidateId = currentUser.id;
   }
 
-  const {
-    data: applications = [],
-    isLoading: isQueryLoading,
-    error,
-    refetch,
-  } = useQuery({
+  const { data: applications = [], isLoading: isQueryLoading, error, refetch } = useQuery({
     queryKey: ["applications", activeFilters],
     queryFn: () => applicationService.getApplications(activeFilters),
     enabled: currentUser !== undefined,
@@ -38,15 +29,8 @@ export function useApplications(filters?: {
   const isLoading = isQueryLoading || isUserLoading;
 
   const applyMutation = useMutation({
-    mutationFn: ({
-      candidateId,
-      jobId,
-      data,
-    }: {
-      candidateId: string;
-      jobId: string;
-      data?: { resumeUrl?: string | null; answers?: any };
-    }) => applicationService.createApplication(candidateId, jobId, data),
+    mutationFn: ({ candidateId, jobId, data }: { candidateId: string; jobId: string; data?: { resumeUrl?: string | null, answers?: any } }) =>
+      applicationService.createApplication(candidateId, jobId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["applications"] });
       queryClient.invalidateQueries({ queryKey: ["adminDashboardData"] });

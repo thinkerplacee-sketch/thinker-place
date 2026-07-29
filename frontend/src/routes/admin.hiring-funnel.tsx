@@ -15,31 +15,21 @@ function AdminHiringFunnel() {
     refetchInterval: 10000,
   });
 
-  if (isLoading)
-    return (
-      <div className="p-8 flex justify-center items-center h-full">
-        <div className="h-8 w-8 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
-      </div>
-    );
+  if (isLoading) return <div className="p-8 flex justify-center items-center h-full"><div className="h-8 w-8 rounded-full border-4 border-primary border-t-transparent animate-spin"></div></div>;
   if (!data) return <div className="p-8">Error loading funnel data.</div>;
 
   return (
     <main className="flex-1 p-4 md:p-8 space-y-6 w-full max-w-full overflow-y-auto">
       <div>
         <h1 className="text-2xl md:text-3xl font-bold">Hiring Funnel</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Track pipeline progression stages from application to hiring.
-        </p>
+        <p className="text-sm text-muted-foreground mt-1">Track pipeline progression stages from application to hiring.</p>
       </div>
 
       <Card className="rounded-2xl border-border shadow-soft max-w-3xl">
         <CardContent className="p-6 md:p-8">
           <div className="space-y-6">
             {data.funnel.map((f, i) => (
-              <div
-                key={f.stage}
-                className="grid grid-cols-[100px_minmax(0,1fr)_60px] items-center gap-4"
-              >
+              <div key={f.stage} className="grid grid-cols-[100px_minmax(0,1fr)_60px] items-center gap-4">
                 <span className="text-sm font-semibold truncate">{f.stage}</span>
                 <div className="relative h-12 w-full bg-muted/30 rounded-xl overflow-hidden">
                   <div

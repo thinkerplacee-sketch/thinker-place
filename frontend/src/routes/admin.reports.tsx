@@ -11,17 +11,8 @@ import { Calendar as CalendarUI } from "@/components/ui/calendar";
 import { toast } from "sonner";
 import { format, subDays } from "date-fns";
 import {
-  Download,
-  FileText,
-  Calendar,
-  BarChart3,
-  Users,
-  Briefcase,
-  ChevronDown,
-  Clock,
-  CheckCircle2,
-  FileJson,
-  Copy,
+  Download, FileText, Calendar, BarChart3, Users, Briefcase,
+  ChevronDown, Clock, CheckCircle2, FileJson, Copy
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/reports")({
@@ -44,7 +35,7 @@ const reportTemplates: ReportTemplate[] = [
     description: "Today's key metrics and activities",
     icon: Clock,
     color: "bg-blue-500/10 text-blue-600",
-    sections: ["stats", "funnel", "activities"],
+    sections: ["stats", "funnel", "activities"]
   },
   {
     id: "weekly",
@@ -52,7 +43,7 @@ const reportTemplates: ReportTemplate[] = [
     description: "Last 7 days performance",
     icon: BarChart3,
     color: "bg-purple-500/10 text-purple-600",
-    sections: ["stats", "funnel", "topJobs", "ats", "activities"],
+    sections: ["stats", "funnel", "topJobs", "ats", "activities"]
   },
   {
     id: "monthly",
@@ -60,7 +51,7 @@ const reportTemplates: ReportTemplate[] = [
     description: "Complete month overview",
     icon: FileText,
     color: "bg-green-500/10 text-green-600",
-    sections: ["stats", "funnel", "topJobs", "ats", "activities", "interviews"],
+    sections: ["stats", "funnel", "topJobs", "ats", "activities", "interviews"]
   },
   {
     id: "custom",
@@ -68,8 +59,8 @@ const reportTemplates: ReportTemplate[] = [
     description: "Build your own report",
     icon: Users,
     color: "bg-orange-500/10 text-orange-600",
-    sections: [],
-  },
+    sections: []
+  }
 ];
 
 function AdminReports() {
@@ -77,11 +68,7 @@ function AdminReports() {
   const [startDate, setStartDate] = React.useState<Date>(subDays(new Date(), 7));
   const [endDate, setEndDate] = React.useState<Date>(new Date());
   const [selectedSections, setSelectedSections] = React.useState<string[]>([
-    "stats",
-    "funnel",
-    "topJobs",
-    "ats",
-    "activities",
+    "stats", "funnel", "topJobs", "ats", "activities"
   ]);
 
   const { data: dashboardData, isLoading } = useQuery({
@@ -91,7 +78,7 @@ function AdminReports() {
   });
 
   const handleTemplateSelect = (templateId: string) => {
-    const template = reportTemplates.find((t) => t.id === templateId);
+    const template = reportTemplates.find(t => t.id === templateId);
     if (template && template.sections.length > 0) {
       setSelectedSections(template.sections);
       setSelectedTemplate(templateId);
@@ -112,8 +99,10 @@ function AdminReports() {
   };
 
   const toggleSection = (section: string) => {
-    setSelectedSections((prev) =>
-      prev.includes(section) ? prev.filter((s) => s !== section) : [...prev, section],
+    setSelectedSections(prev =>
+      prev.includes(section)
+        ? prev.filter(s => s !== section)
+        : [...prev, section]
     );
   };
 
@@ -155,7 +144,7 @@ function AdminReports() {
     if (selectedSections.includes("funnel")) {
       reportContent += `RECRUITMENT FUNNEL\n`;
       reportContent += `${"-".repeat(60)}\n`;
-      filteredData.funnel.forEach((stage) => {
+      filteredData.funnel.forEach(stage => {
         reportContent += `${stage.stage}: ${stage.value} candidates (${stage.pct}%)\n`;
       });
       reportContent += `\n`;
@@ -164,7 +153,7 @@ function AdminReports() {
     if (selectedSections.includes("topJobs")) {
       reportContent += `TOP JOB OPENINGS\n`;
       reportContent += `${"-".repeat(60)}\n`;
-      filteredData.topJobs.forEach((job) => {
+      filteredData.topJobs.forEach(job => {
         reportContent += `${job.title} (${job.dept}): ${job.apps} applications\n`;
       });
       reportContent += `\n`;
@@ -173,7 +162,7 @@ function AdminReports() {
     if (selectedSections.includes("ats")) {
       reportContent += `ATS SCORE DISTRIBUTION\n`;
       reportContent += `${"-".repeat(60)}\n`;
-      filteredData.ats.forEach((dist) => {
+      filteredData.ats.forEach(dist => {
         reportContent += `${dist.label}: ${dist.value}\n`;
       });
       reportContent += `\n`;
@@ -182,7 +171,7 @@ function AdminReports() {
     if (selectedSections.includes("activities")) {
       reportContent += `RECENT ACTIVITIES (${filteredData.activities.length})\n`;
       reportContent += `${"-".repeat(60)}\n`;
-      filteredData.activities.forEach((activity) => {
+      filteredData.activities.forEach(activity => {
         reportContent += `[${activity.time}] ${activity.title} ${activity.strong} - ${activity.meta}\n`;
       });
       reportContent += `\n`;
@@ -191,7 +180,7 @@ function AdminReports() {
     if (selectedSections.includes("interviews")) {
       reportContent += `UPCOMING INTERVIEWS (${filteredData.interviews.length})\n`;
       reportContent += `${"-".repeat(60)}\n`;
-      filteredData.interviews.forEach((interview) => {
+      filteredData.interviews.forEach(interview => {
         reportContent += `${interview.date} at ${interview.time} - ${interview.name} (${interview.role}) [${interview.type}]\n`;
       });
       reportContent += `\n`;
@@ -201,11 +190,11 @@ function AdminReports() {
     const element = document.createElement("a");
     element.setAttribute(
       "href",
-      `data:text/plain;charset=utf-8,${encodeURIComponent(reportContent)}`,
+      `data:text/plain;charset=utf-8,${encodeURIComponent(reportContent)}`
     );
     element.setAttribute(
       "download",
-      `Thinkerplace_Report_${format(new Date(), "yyyy-MM-dd_HHmmss")}.txt`,
+      `Thinkerplace_Report_${format(new Date(), "yyyy-MM-dd_HHmmss")}.txt`
     );
     document.body.appendChild(element);
     element.click();
@@ -219,7 +208,7 @@ function AdminReports() {
 
     const filteredData = dashboardService.filterDataByDateRange(dashboardData, startDate, endDate);
     const csvReport = dashboardService.generateCsvReport(filteredData, { startDate, endDate });
-
+    
     navigator.clipboard.writeText(csvReport).then(() => {
       toast.success("Report copied to clipboard!");
     });
@@ -230,9 +219,7 @@ function AdminReports() {
       {/* Header */}
       <div>
         <h1 className="text-2xl md:text-3xl font-bold">Reports</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Export custom recruitment data and monthly statistics.
-        </p>
+        <p className="text-sm text-muted-foreground mt-1">Export custom recruitment data and monthly statistics.</p>
       </div>
 
       {/* Date Range Selector */}
@@ -246,10 +233,7 @@ function AdminReports() {
               <label className="text-sm font-medium">Start Date</label>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="rounded-xl gap-2 w-full justify-start font-normal"
-                  >
+                  <Button variant="outline" className="rounded-xl gap-2 w-full justify-start font-normal">
                     <Calendar className="h-4 w-4" />
                     {format(startDate, "MMM dd, yyyy")}
                   </Button>
@@ -268,10 +252,7 @@ function AdminReports() {
               <label className="text-sm font-medium">End Date</label>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="rounded-xl gap-2 w-full justify-start font-normal"
-                  >
+                  <Button variant="outline" className="rounded-xl gap-2 w-full justify-start font-normal">
                     <Calendar className="h-4 w-4" />
                     {format(endDate, "MMM dd, yyyy")}
                   </Button>
@@ -309,9 +290,7 @@ function AdminReports() {
                       : "border-border hover:border-primary/50"
                   }`}
                 >
-                  <div
-                    className={`h-10 w-10 rounded-lg grid place-items-center mb-2 ${template.color}`}
-                  >
+                  <div className={`h-10 w-10 rounded-lg grid place-items-center mb-2 ${template.color}`}>
                     <Icon className="h-5 w-5" />
                   </div>
                   <div className="font-semibold text-sm">{template.name}</div>
@@ -339,32 +318,13 @@ function AdminReports() {
             <div className="space-y-3">
               {[
                 { id: "stats", label: "Hiring Metrics", description: "Key recruitment statistics" },
-                {
-                  id: "funnel",
-                  label: "Recruitment Funnel",
-                  description: "Stage-by-stage breakdown",
-                },
+                { id: "funnel", label: "Recruitment Funnel", description: "Stage-by-stage breakdown" },
                 { id: "topJobs", label: "Top Job Openings", description: "Most applied positions" },
-                {
-                  id: "ats",
-                  label: "ATS Score Distribution",
-                  description: "Candidate scoring analysis",
-                },
-                {
-                  id: "activities",
-                  label: "Recent Activities",
-                  description: "Recent events and updates",
-                },
-                {
-                  id: "interviews",
-                  label: "Upcoming Interviews",
-                  description: "Scheduled interviews",
-                },
+                { id: "ats", label: "ATS Score Distribution", description: "Candidate scoring analysis" },
+                { id: "activities", label: "Recent Activities", description: "Recent events and updates" },
+                { id: "interviews", label: "Upcoming Interviews", description: "Scheduled interviews" },
               ].map((section) => (
-                <label
-                  key={section.id}
-                  className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 cursor-pointer"
-                >
+                <label key={section.id} className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 cursor-pointer">
                   <Checkbox
                     checked={selectedSections.includes(section.id)}
                     onCheckedChange={() => toggleSection(section.id)}
@@ -430,14 +390,12 @@ function AdminReports() {
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Template:</span>
                 <Badge variant="outline">
-                  {reportTemplates.find((t) => t.id === selectedTemplate)?.name}
+                  {reportTemplates.find(t => t.id === selectedTemplate)?.name}
                 </Badge>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Period:</span>
-                <span className="font-medium">
-                  {format(startDate, "MMM dd")} - {format(endDate, "MMM dd, yyyy")}
-                </span>
+                <span className="font-medium">{format(startDate, "MMM dd")} - {format(endDate, "MMM dd, yyyy")}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Sections:</span>

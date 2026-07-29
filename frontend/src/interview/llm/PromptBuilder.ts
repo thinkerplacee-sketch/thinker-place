@@ -11,7 +11,7 @@ export function buildPrompt(
   runtime: InterviewRuntime,
   conversation: InterviewMessage[],
   targetSkill: string,
-  targetSubTopic: string,
+  targetSubTopic: string
 ): InterviewMessage[] {
   const firstName = blueprint.candidateName.trim().split(" ")[0] || "Candidate";
   const currentStage = blueprint.stages[runtime.currentStageIndex];
@@ -19,10 +19,9 @@ export function buildPrompt(
   const promptVersion = ENGINE_CONFIG.version.promptVersion;
 
   // Compute time awareness
-  const elapsedMinutes =
-    runtime.startTime > 0
-      ? Math.round((Date.now() - runtime.startTime) / 60000)
-      : Math.round(runtime.totalQuestionsAsked * 2.5);
+  const elapsedMinutes = runtime.startTime > 0 
+    ? Math.round((Date.now() - runtime.startTime) / 60000) 
+    : Math.round(runtime.totalQuestionsAsked * 2.5);
   const remainingMinutes = Math.max(0, blueprint.duration - elapsedMinutes);
 
   // ── Block 1: System Identity & Master Interviewer Rules ──
@@ -50,11 +49,10 @@ INTERVIEW BLUEPRINT & TIME AWARENESS:
 - Target Total Questions: ~${blueprint.totalEstimatedQuestions}`;
 
   // ── Block 3: Runtime State & Pacing Instructions ──
-  const completedStages = runtime.stages.filter((s) => s.completed).map((s) => s.name);
+  const completedStages = runtime.stages.filter(s => s.completed).map(s => s.name);
   let pacingDirective = "Maintain normal conversational pacing and thorough technical exploration.";
   if (remainingMinutes <= 5 && runtime.currentStageIndex < blueprint.stages.length - 1) {
-    pacingDirective =
-      "[TIME WARNING: < 5 mins remaining]: Keep questions concise and focus on finalizing core stage verifications.";
+    pacingDirective = "[TIME WARNING: < 5 mins remaining]: Keep questions concise and focus on finalizing core stage verifications.";
   }
   if (runtime.stressCounter && runtime.stressCounter >= 1) {
     pacingDirective += `\n[CANDIDATE STRESS SIGNAL]: Candidate appears hesitant or brief. Offer warm encouragement and ask a clear, accessible foundational question.`;
@@ -72,12 +70,8 @@ RUNTIME STATE & PACING:
   const memoryBlock = `\n${buildCandidateSummary(runtime)}`;
 
   // ── Block 5: Skill Coverage Graph ──
-  const verified = Object.entries(runtime.skills)
-    .filter(([_, r]) => r.verified)
-    .map(([n, r]) => `${n} (${Math.round(r.confidence * 100)}%)`);
-  const remaining = Object.entries(runtime.skills)
-    .filter(([_, r]) => !r.verified)
-    .map(([n, r]) => `${n} (${Math.round(r.confidence * 100)}%)`);
+  const verified = Object.entries(runtime.skills).filter(([_, r]) => r.verified).map(([n, r]) => `${n} (${Math.round(r.confidence * 100)}%)`);
+  const remaining = Object.entries(runtime.skills).filter(([_, r]) => !r.verified).map(([n, r]) => `${n} (${Math.round(r.confidence * 100)}%)`);
   const coverageBlock = `
 SKILL COVERAGE & CONFIDENCE GRAPH:
 - Skills Verified: ${verified.length > 0 ? verified.join(", ") : "None verified yet"}
@@ -92,17 +86,12 @@ ${recentAsked.length > 0 ? recentAsked.map((q, i) => `  ${i + 1}. "${q.substring
 - Follow-Up Limit Rule: Do not drill into the same project for more than 3 consecutive turns. Rotate to new skills naturally.`;
 
   // ── Block 7: Current Target Directive ──
-  const isOpeningTurn =
-    runtime.totalQuestionsAsked === 0 ||
-    targetSkill === "introduction" ||
-    targetSubTopic.includes("introducing yourself");
-  const targetBlock = isOpeningTurn
-    ? `
+  const isOpeningTurn = runtime.totalQuestionsAsked === 0 || targetSkill === "introduction" || targetSubTopic.includes("introducing yourself");
+  const targetBlock = isOpeningTurn ? `
 CURRENT TURN FOCUS (OPENING WELCOME & WARMUP):
 - Target Skill: Introduction & Career Background
 - Target Focus: Warmly greet the candidate by name (${firstName}) and ask them to introduce themselves and summarize their background and resume.
-- Directive: This is the opening question of the interview. Be welcoming, professional, and friendly. Do NOT ask any hard or technical questions yet. Ask them to introduce themselves and walk through their professional journey.`
-    : `
+- Directive: This is the opening question of the interview. Be welcoming, professional, and friendly. Do NOT ask any hard or technical questions yet. Ask them to introduce themselves and walk through their professional journey.` : `
 CURRENT TURN FOCUS:
 - Target Skill: ${targetSkill}
 - Target Sub-Topic / Focus: ${targetSubTopic}
@@ -131,11 +120,14 @@ You MUST respond with ONLY valid JSON (no markdown fences, no explanation text o
     coverageBlock,
     memoryLimitBlock,
     targetBlock,
-    schemaBlock,
+    schemaBlock
   ].join("\n\n");
 
   // Filter conversation to recent turns only to save tokens
   const recentTurns = getRecentConversation(conversation, 6);
 
-  return [{ role: "system", content: fullSystemContent }, ...recentTurns];
+  return [
+    { role: "system", content: fullSystemContent },
+    ...recentTurns
+  ];
 }

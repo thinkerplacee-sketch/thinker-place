@@ -2,6 +2,7 @@
 import { supabase } from "@/lib/supabaseClient";
 import { ApiError } from "@/utils/errors";
 import { auditService } from "./auditService";
+import { isPlaceholderMode, localDB } from "./localDatabase";
 
 export interface AssessmentData {
   id: string;
@@ -39,7 +40,10 @@ export interface SubmissionData {
 
 export const assessmentService = {
   async getAssessmentsByJob(jobId: string): Promise<AssessmentData[]> {
-    const { data, error } = await supabase.from("assessments").select("*").eq("job_id", jobId);
+    const { data, error } = await supabase
+      .from("assessments")
+      .select("*")
+      .eq("job_id", jobId);
 
     if (error) {
       throw new ApiError(error.message);
@@ -60,16 +64,29 @@ export const assessmentService = {
   },
 
   async createSubmission(assessmentId: string, applicationId: string): Promise<SubmissionData> {
+    if (isPlaceholderMode()) {
+      const list = localDB.getTable("thinker_place_submissions");
+      const newSub = {
+        id: "sub-" + Date.now(),
+        assessment_id: assessmentId,
+        application_id: applicationId,
+        status: "started",
+        answers: {},
+        created_at: new Date().toISOString()
+      };
+      list.push(newSub);
+      localDB.saveTable("thinker_place_submissions", list);
+      return newSub as SubmissionData;
+    }
+
     const { data, error } = await supabase
       .from("assessment_submissions")
-      .insert([
-        {
-          assessment_id: assessmentId,
-          application_id: applicationId,
-          status: "started",
-          answers: {},
-        },
-      ])
+      .insert([{
+        assessment_id: assessmentId,
+        application_id: applicationId,
+        status: "started",
+        answers: {}
+      }])
       .select()
       .single();
 
@@ -78,23 +95,12 @@ export const assessmentService = {
     }
 
     // Trigger Audit Log
-    try {
-      await auditService.logAction("Assessment Assignment", {
-        assessmentId,
-        applicationId,
-        submissionId: data.id,
-      });
-    } catch (e) {
-      console.warn("Audit Log Failed", e);
-    }
+    await auditService.logAction("Assessment Assignment", { assessmentId, applicationId, submissionId: data.id });
 
     return data as SubmissionData;
   },
 
-  async submitAnswers(
-    submissionId: string,
-    answers: Record<string, string>,
-  ): Promise<SubmissionData> {
+  async submitAnswers(submissionId: string, answers: Record<string, string>): Promise<SubmissionData> {
     // 1. Fetch submission details
     const { data: submission, error: subErr } = await supabase
       .from("assessment_submissions")
@@ -144,7 +150,7 @@ export const assessmentService = {
         score: pctScore,
         passed,
         status: "evaluated",
-        feedback: `Auto-graded. Correct score: ${pctScore}% (Passed: ${passed ? "Yes" : "No"})`,
+        feedback: `Auto-graded. Correct score: ${pctScore}% (Passed: ${passed ? "Yes" : "No"})`
       })
       .eq("id", submissionId)
       .select()
@@ -163,18 +169,10 @@ export const assessmentService = {
       .eq("id", submission.application_id);
 
     if (appUpdateErr) {
-      console.warn(
-        "Workflow automation warning: Could not auto-progress application after grading.",
-        appUpdateErr.message,
-      );
+      console.warn("Workflow automation warning: Could not auto-progress application after grading.", appUpdateErr.message);
     } else if (passed && submission.application_id) {
       try {
-        const { data: existingIv } = await supabase
-          .from("interviews")
-          .select("id")
-          .eq("application_id", submission.application_id)
-          .eq("status", "Scheduled")
-          .maybeSingle();
+        const { data: existingIv } = await supabase.from("interviews").select("id").eq("application_id", submission.application_id).eq("status", "Scheduled").maybeSingle();
         if (!existingIv) {
           const ivId = "iv-" + Date.now();
           await supabase.from("interviews").insert({
@@ -182,7 +180,7 @@ export const assessmentService = {
             type: "AI",
             status: "Scheduled",
             scheduled_at: new Date(Date.now() + 3600000 * 24).toISOString(),
-            meeting_link: "/interview/" + ivId,
+            meeting_link: "/interview/" + ivId
           });
         }
       } catch (scheduleErr) {
@@ -191,18 +189,14 @@ export const assessmentService = {
     }
 
     // Trigger Audit Log
-    try {
-      await auditService.logAction("Assessment Submission", {
-        submissionId,
-        assessmentId: submission.assessment_id,
-        score: pctScore,
-        passed,
-        applicationId: submission.application_id,
-      });
-    } catch (e) {
-      console.warn("Audit Log Failed", e);
-    }
+    await auditService.logAction("Assessment Submission", {
+      submissionId,
+      assessmentId: submission.assessment_id,
+      score: pctScore,
+      passed,
+      applicationId: submission.application_id
+    });
 
     return data as SubmissionData;
-  },
+  }
 };

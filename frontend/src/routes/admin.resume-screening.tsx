@@ -16,16 +16,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  Sparkles,
-  FileText,
-  CheckCircle2,
-  AlertCircle,
-  ShieldAlert,
-  Award,
-  ArrowUpRight,
-  Brain,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Sparkles, FileText, CheckCircle2, AlertCircle, ShieldAlert, Award, ArrowUpRight, Brain
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -38,11 +36,14 @@ function AdminResumeScreening() {
 
   const [scanningApps, setScanningApps] = React.useState<Record<string, boolean>>({});
 
+
   // Analysis Details modal
   const [selectedAnalysis, setSelectedAnalysis] = React.useState<ResumeAIAnalysisData | null>(null);
   const [detailsOpen, setDetailsOpen] = React.useState(false);
   const [detailsLoading, setDetailsLoading] = React.useState(false);
   const [selectedApp, setSelectedApp] = React.useState<any>(null);
+
+
 
   const handleRunScan = async (app: any) => {
     setScanningApps((prev) => ({ ...prev, [app.id]: true }));
@@ -52,13 +53,13 @@ function AdminResumeScreening() {
         toast.error("No resume found for this application.");
         return;
       }
-
+      
       const report = await resumeAIService.analyzeResume(resume.id, app.job_id);
       await updateAtsScore({ id: app.id, score: report.ats_score });
-
+      
       if (report.ats_score >= 60 && app.status === "Applied") {
         await updateStatus({ id: app.id, status: "Assessment" });
-
+        
         try {
           const assessments = await assessmentService.getAssessmentsByJob(app.job_id);
           if (assessments && assessments.length > 0) {
@@ -67,7 +68,7 @@ function AdminResumeScreening() {
         } catch (e) {
           console.error("Failed to assign assessment", e);
         }
-
+        
         toast.success(`Match found (${report.ats_score}%)! Candidate promoted to Assessment.`);
       } else {
         toast.success(`Scan complete. ATS Score: ${report.ats_score}%`);
@@ -83,7 +84,7 @@ function AdminResumeScreening() {
     setSelectedApp(app);
     setDetailsLoading(true);
     setDetailsOpen(true);
-
+    
     try {
       const resume = await resumeService.getResumeByApplicationId(app.id);
       if (resume) {
@@ -102,7 +103,7 @@ function AdminResumeScreening() {
   const handleAcceptStatus = async (appId: string, jobId: string) => {
     try {
       await updateStatus({ id: appId, status: "Assessment" });
-
+      
       try {
         const assessments = await assessmentService.getAssessmentsByJob(jobId);
         if (assessments && assessments.length > 0) {
@@ -111,7 +112,7 @@ function AdminResumeScreening() {
       } catch (e) {
         console.error("Failed to assign assessment", e);
       }
-
+      
       toast.success("Candidate status updated to Assessment stage.");
       setDetailsOpen(false);
     } catch (err: any) {
@@ -137,8 +138,7 @@ function AdminResumeScreening() {
           <Brain className="h-7 w-7 text-primary" /> AI Resume Screening
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Scan application resumes against job requirements to calculate ATS score alignments
-          automatically.
+          Scan application resumes against job requirements to calculate ATS score alignments automatically.
         </p>
       </div>
 
@@ -161,9 +161,7 @@ function AdminResumeScreening() {
             </div>
             <div className="space-y-1">
               <h3 className="font-semibold text-sm">No applications submitted</h3>
-              <p className="text-xs text-muted-foreground">
-                Submissions will appear here when candidates apply for openings.
-              </p>
+              <p className="text-xs text-muted-foreground">Submissions will appear here when candidates apply for openings.</p>
             </div>
           </div>
         ) : (
@@ -175,30 +173,25 @@ function AdminResumeScreening() {
                   <TableHead className="font-bold">Applied Position</TableHead>
                   <TableHead className="font-bold">ATS Score</TableHead>
                   <TableHead className="font-bold">Application Status</TableHead>
-                  <TableHead className="text-right font-bold w-[220px]">
-                    Recruitment Action
-                  </TableHead>
+                  <TableHead className="text-right font-bold w-[220px]">Recruitment Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {applications.map((app) => {
                   const score = app.ats_score || 0;
 
+
                   return (
-                    <TableRow
-                      key={app.id}
+                    <TableRow 
+                      key={app.id} 
                       className="border-b border-border hover:bg-muted/40 transition cursor-pointer"
                       onClick={() => handleViewDetails(app)}
                     >
                       <TableCell className="align-middle">
                         <div className="flex items-center gap-3">
                           <div className="min-w-0">
-                            <div className="font-semibold text-foreground truncate">
-                              {app.profiles?.name || "Unnamed"}
-                            </div>
-                            <div className="text-[10px] text-muted-foreground truncate">
-                              {app.profiles?.email}
-                            </div>
+                            <div className="font-semibold text-foreground truncate">{app.profiles?.name || "Unnamed"}</div>
+                            <div className="text-[10px] text-muted-foreground truncate">{app.profiles?.email}</div>
                           </div>
                         </div>
                       </TableCell>
@@ -226,8 +219,8 @@ function AdminResumeScreening() {
                             app.status === "Hired"
                               ? "bg-success/15 text-success"
                               : app.status === "Rejected"
-                                ? "bg-destructive/15 text-destructive"
-                                : "bg-primary/15 text-primary"
+                              ? "bg-destructive/15 text-destructive"
+                              : "bg-primary/15 text-primary"
                           }`}
                         >
                           {app.status}
@@ -303,31 +296,20 @@ function AdminResumeScreening() {
                 </div>
                 <div>
                   <div className="font-bold text-sm">{selectedApp?.profiles?.name}</div>
-                  <div className="text-xs text-muted-foreground">
-                    Recommendation:{" "}
-                    <span className="font-semibold text-primary">
-                      {selectedAnalysis.recommendation}
-                    </span>
-                  </div>
+                  <div className="text-xs text-muted-foreground">Recommendation: <span className="font-semibold text-primary">{selectedAnalysis.recommendation}</span></div>
                 </div>
               </div>
 
               {/* Summary */}
               <div className="space-y-1.5">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                  <Brain className="h-4 w-4" /> AI Summary
-                </h4>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {selectedAnalysis.summary}
-                </p>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"><Brain className="h-4 w-4"/> AI Summary</h4>
+                <p className="text-xs text-muted-foreground leading-relaxed">{selectedAnalysis.summary}</p>
               </div>
 
               {/* Strengths & Weaknesses */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                    <Award className="h-4 w-4 text-success" /> Strengths
-                  </h4>
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1"><Award className="h-4 w-4 text-success"/> Strengths</h4>
                   <ul className="space-y-1 text-xs text-muted-foreground list-disc pl-4">
                     {selectedAnalysis.strengths.map((str, i) => (
                       <li key={i}>{str}</li>
@@ -335,9 +317,7 @@ function AdminResumeScreening() {
                   </ul>
                 </div>
                 <div className="space-y-1.5">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                    <AlertCircle className="h-4 w-4 text-warning" /> Gap Areas
-                  </h4>
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground flex items-center gap-1"><AlertCircle className="h-4 w-4 text-warning"/> Gap Areas</h4>
                   <ul className="space-y-1 text-xs text-muted-foreground list-disc pl-4">
                     {selectedAnalysis.weaknesses.map((wk, i) => (
                       <li key={i}>{wk}</li>
@@ -349,16 +329,10 @@ function AdminResumeScreening() {
               {/* Missing Skills */}
               {selectedAnalysis.missing_skills.length > 0 && (
                 <div className="space-y-1.5">
-                  <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">
-                    Missing Requirements
-                  </h4>
+                  <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">Missing Requirements</h4>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedAnalysis.missing_skills.map((skill, i) => (
-                      <Badge
-                        key={i}
-                        variant="outline"
-                        className="rounded-full text-[10px] border-destructive/20 text-destructive bg-destructive/5 font-semibold"
-                      >
+                      <Badge key={i} variant="outline" className="rounded-full text-[10px] border-destructive/20 text-destructive bg-destructive/5 font-semibold">
                         {skill}
                       </Badge>
                     ))}
@@ -368,17 +342,10 @@ function AdminResumeScreening() {
 
               {/* Action Footer */}
               <div className="pt-4 border-t border-border flex gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => handleRejectStatus(selectedApp.id)}
-                  className="rounded-xl flex-1 text-destructive hover:bg-destructive/10 border-destructive/20"
-                >
+                <Button variant="outline" onClick={() => handleRejectStatus(selectedApp.id)} className="rounded-xl flex-1 text-destructive hover:bg-destructive/10 border-destructive/20">
                   Reject Application
                 </Button>
-                <Button
-                  onClick={() => handleAcceptStatus(selectedApp.id, selectedApp.job_id)}
-                  className="rounded-xl flex-1 shadow-soft"
-                >
+                <Button onClick={() => handleAcceptStatus(selectedApp.id, selectedApp.job_id)} className="rounded-xl flex-1 shadow-soft">
                   Progress to Test Stage
                 </Button>
               </div>

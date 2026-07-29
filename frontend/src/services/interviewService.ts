@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabaseClient";
 import { InterviewStatusType } from "@/constants";
 import { ApiError } from "@/utils/errors";
 import { auditService } from "./auditService";
+import { isPlaceholderMode, localDB } from "./localDatabase";
 
 export interface InterviewData {
   id?: string;
@@ -19,10 +20,13 @@ export interface InterviewData {
 }
 
 export const interviewService = {
-  async getInterviews(filters?: {
-    applicationId?: string;
-    status?: InterviewStatusType;
-  }): Promise<InterviewData[]> {
+  async getInterviews(filters?: { applicationId?: string; status?: InterviewStatusType }): Promise<InterviewData[]> {
+    if (isPlaceholderMode()) {
+      let list = localDB.getTable("thinker_place_interviews");
+      if (filters?.applicationId) list = list.filter(i => i.application_id === filters.applicationId);
+      if (filters?.status) list = list.filter(i => i.status === filters.status);
+      return list;
+    }
     let query = supabase.from("interviews").select("*");
 
     if (filters?.applicationId) query = query.eq("application_id", filters.applicationId);
@@ -35,12 +39,57 @@ export const interviewService = {
     return data as InterviewData[];
   },
 
-  async scheduleInterview(
-    interview: Omit<InterviewData, "id" | "created_at" | "updated_at">,
-  ): Promise<InterviewData> {
+  async scheduleInterview(interview: Omit<InterviewData, "id" | "created_at" | "updated_at">): Promise<InterviewData> {
     // 1. Generate internal interview room link
     const roomCode = Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
     const meeting_link = interview.meeting_link || `/interview/${roomCode}`;
+
+    if (isPlaceholderMode()) {
+      const list = localDB.getTable("thinker_place_interviews") || [];
+      const apps = localDB.getTable("thinker_place_applications") || [];
+      const profiles = localDB.getTable("thinker_place_profiles") || [];
+      const mockUsers = localDB.getTable("thinker_place_mock_users") || [];
+      const jobs = localDB.getTable("thinker_place_jobs") || [];
+      
+      const app = apps.find((a: any) => a.id === interview.application_id);
+      let targetProfile = null;
+      if (app) {
+        targetProfile = profiles.find((p: any) => p.id === app.candidate_id || p.email === app.email)
+                     || mockUsers.find((u: any) => u.id === app.candidate_id || u.email === app.email);
+      }
+      const candidateName = targetProfile?.name || targetProfile?.full_name || app?.candidate_name || app?.full_name || app?.name || (interview as any).candidate_name || "Candidate";
+      
+      let job = null;
+      if (app?.job_id) {
+        job = jobs.find((j: any) => j.id === app.job_id);
+      }
+      if (!job && (interview as any).job_id) {
+        job = jobs.find((j: any) => j.id === (interview as any).job_id);
+      }
+
+      const resolvedTitle = job?.title || app?.job_title || app?.jobTitle || app?.title || (interview as any).job_title || (interview as any).jobTitle || "Software Engineer";
+      const resolvedDept = job?.department || app?.department || (interview as any).department || "Engineering";
+      const resolvedExp = job?.experience_level || app?.experience_level || (interview as any).experience_level || "3-5 years";
+
+      const newInterview = {
+        ...interview,
+        id: "iv-" + Date.now().toString(),
+        meeting_link,
+        candidate_name: candidateName,
+        candidateName: candidateName,
+        candidate_id: app?.candidate_id || targetProfile?.id || null,
+        job_id: job?.id || app?.job_id || "a8b3d6c7-3b2d-4e5f-8a1b-9c2d3e4f5a6b",
+        job_title: resolvedTitle,
+        jobTitle: resolvedTitle,
+        department: resolvedDept,
+        experience_level: resolvedExp,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      };
+      list.push(newInterview);
+      localDB.saveTable("thinker_place_interviews", list);
+      return newInterview;
+    }
 
     const { data, error } = await supabase
       .from("interviews")
@@ -65,52 +114,65 @@ export const interviewService = {
         const startAt = new Date(interview.scheduled_at);
         const endAt = new Date(startAt.getTime() + 60 * 60000); // 1 hour default
 
-        await supabase.from("calendar_events").insert([
-          {
-            title: `${interview.type} Interview: ${(app.jobs as any)?.title || "Role"}`,
-            description: `Meeting link: ${meeting_link}`,
-            start_at: startAt.toISOString(),
-            end_at: endAt.toISOString(),
-            user_id: app.candidate_id,
-            interview_id: data.id,
-          },
-        ]);
+        await supabase.from("calendar_events").insert([{
+          title: `${interview.type} Interview: ${(app.jobs as any)?.title || "Role"}`,
+          description: `Meeting link: ${meeting_link}`,
+          start_at: startAt.toISOString(),
+          end_at: endAt.toISOString(),
+          user_id: app.candidate_id,
+          interview_id: data.id
+        }]);
       }
     } catch (e) {
       console.warn("Calendar syncing warning:", e);
     }
 
     // Trigger Audit Log
-    try {
-      await auditService.logAction("Interview Schedule", {
-        interviewId: data.id,
-        applicationId: interview.application_id,
-        type: interview.type,
-        scheduledAt: interview.scheduled_at,
-      });
-    } catch (e) {
-      console.warn("Audit Log warning:", e);
-    }
+    await auditService.logAction("Interview Schedule", {
+      interviewId: data.id,
+      applicationId: interview.application_id,
+      type: interview.type,
+      scheduledAt: interview.scheduled_at
+    });
 
     return data as InterviewData;
   },
 
-  async updateInterviewResult(
-    id: string,
-    result: {
-      score: number;
-      feedback: string;
-      recommendation: string;
-      status?: InterviewStatusType;
-    },
-  ): Promise<InterviewData> {
+  async updateInterviewResult(id: string, result: { score: number; feedback: string; recommendation: string; status?: InterviewStatusType }): Promise<InterviewData> {
+    if (isPlaceholderMode()) {
+      const list = localDB.getTable("thinker_place_interviews");
+      const index = list.findIndex(i => i.id === id);
+      if (index === -1) throw new ApiError("Interview not found.");
+      list[index] = {
+        ...list[index],
+        score: result.score,
+        feedback: result.feedback,
+        recommendation: result.recommendation,
+        status: result.status || "Completed",
+        updated_at: new Date().toISOString()
+      };
+      localDB.saveTable("thinker_place_interviews", list);
+
+      // Auto-progress application status to 'Offer' in localDB
+      if (result.status === "Completed" || !result.status) {
+        const apps = localDB.getTable("thinker_place_applications");
+        const appIndex = apps.findIndex(a => a.id === list[index].application_id);
+        if (appIndex !== -1) {
+          apps[appIndex].status = "Offer";
+          localDB.saveTable("thinker_place_applications", apps);
+        }
+      }
+
+      return list[index];
+    }
+
     const { data, error } = await supabase
       .from("interviews")
       .update({
         score: result.score,
         feedback: result.feedback,
         recommendation: result.recommendation,
-        status: result.status || "Completed",
+        status: result.status || "Completed"
       })
       .eq("id", id)
       .select()
@@ -132,19 +194,15 @@ export const interviewService = {
     }
 
     // Trigger Audit Log
-    try {
-      await auditService.logAction("Interview Feedback", {
-        interviewId: id,
-        applicationId: data.application_id,
-        score: result.score,
-        recommendation: recommendationMapping(result.recommendation),
-      });
-    } catch (e) {
-      console.warn("Audit log warning:", e);
-    }
+    await auditService.logAction("Interview Feedback", {
+      interviewId: id,
+      applicationId: data.application_id,
+      score: result.score,
+      recommendation: recommendationMapping(result.recommendation)
+    });
 
     return data as InterviewData;
-  },
+  }
 };
 
 function recommendationMapping(rec: string): string {

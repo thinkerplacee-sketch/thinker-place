@@ -29,9 +29,7 @@ export function RequireCandidate({ children }: RequireCandidateProps) {
           </div>
           <div className="space-y-2">
             <h1 className="text-2xl font-bold">Authentication Required</h1>
-            <p className="text-sm text-muted-foreground">
-              Please sign in to access your Candidate console.
-            </p>
+            <p className="text-sm text-muted-foreground">Please sign in to access your Candidate console.</p>
           </div>
           <Link to="/candidate">
             <Button className="w-full h-11 rounded-xl font-semibold shadow-soft">

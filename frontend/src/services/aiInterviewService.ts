@@ -12,7 +12,7 @@ import {
   InterviewMessage,
   InterviewEvent,
   AIInterviewEvaluation,
-  StructuredLLMResponse,
+  StructuredLLMResponse
 } from "@/interview/models/interview.types";
 import {
   initRuntime,
@@ -20,7 +20,7 @@ import {
   processAnswer as processAnswerOrchestrator,
   generateNextQuestion,
   generateFinalEvaluation as generateFinalEvaluationOrchestrator,
-  createEvent as createEventOrchestrator,
+  createEvent as createEventOrchestrator
 } from "@/interview/orchestrator/InterviewOrchestrator";
 import { isInterviewComplete } from "@/interview/engines/StageManager";
 import { DIFFICULTY_LEVELS } from "@/interview/models/interview.types";
@@ -49,7 +49,7 @@ export type {
   FeatureFlags,
   VersionConfig,
   InterviewSession,
-  HRDecisionReport,
+  HRDecisionReport
 } from "@/interview/models/interview.types";
 
 // Re-export speech utilities
@@ -76,9 +76,7 @@ export interface OrchestratorResult {
   structured?: StructuredLLMResponse;
 }
 
-const DEFAULT_NVIDIA_API_KEY =
-  import.meta.env.VITE_NVIDIA_API_KEY ||
-  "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";
+const DEFAULT_NVIDIA_API_KEY = import.meta.env.VITE_NVIDIA_API_KEY || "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";
 
 // ─── Master Orchestrator Facade: processAnswer() ───
 export async function processAnswer(
@@ -86,72 +84,47 @@ export async function processAnswer(
   blueprint: InterviewBlueprint,
   currentRuntime: InterviewRuntime,
   conversation: InterviewMessage[],
-  lastQuestion: string,
+  lastQuestion: string
 ): Promise<OrchestratorResult> {
-  console.log(
-    "[Service Facade] Delegating processAnswer() to src/interview/ engines. Turn:",
-    currentRuntime.totalQuestionsAsked + 1,
-  );
+  console.log("[Service Facade] Delegating processAnswer() to src/interview/ engines. Turn:", currentRuntime.totalQuestionsAsked + 1);
   const events: InterviewEvent[] = [];
   const turn = currentRuntime.totalQuestionsAsked + 1;
 
-  events.push(
-    createEvent("ANSWER_RECEIVED", turn, { answerPreview: candidateAnswer.substring(0, 150) }),
-  );
+  events.push(createEvent("ANSWER_RECEIVED", turn, { answerPreview: candidateAnswer.substring(0, 150) }));
 
   // 1. Process answer via Engine 5 (PerformanceEvaluator)
-  const {
-    updatedRuntime: runtimeAfterAnswer,
-    analysis,
-    record,
-  } = processAnswerOrchestrator(blueprint, currentRuntime, candidateAnswer, lastQuestion);
+  const { updatedRuntime: runtimeAfterAnswer, analysis, record } = processAnswerOrchestrator(
+    blueprint,
+    currentRuntime,
+    candidateAnswer,
+    lastQuestion
+  );
 
   // Log skill verification events
   for (const skill of record.skillsVerified) {
-    events.push(
-      createEvent("SKILL_VERIFIED", turn, {
-        skill,
-        confidence: runtimeAfterAnswer.skills[skill]?.confidence,
-      }),
-    );
+    events.push(createEvent("SKILL_VERIFIED", turn, { skill, confidence: runtimeAfterAnswer.skills[skill]?.confidence }));
   }
   for (const weakness of record.weaknessesFound) {
     events.push(createEvent("SKILL_WEAK", turn, { weakness }));
   }
   for (const node of analysis.knowledgeNodes) {
-    events.push(
-      createEvent("KNOWLEDGE_NODE_ADDED", turn, { entity: node.entity, type: node.type }),
-    );
+    events.push(createEvent("KNOWLEDGE_NODE_ADDED", turn, { entity: node.entity, type: node.type }));
   }
 
   // 2. Check Interview Completion via Engine 1 (StageManager)
   if (isInterviewComplete(blueprint, runtimeAfterAnswer)) {
-    console.log(
-      "[Service Facade] Interview complete. Generating final evaluation via DecisionEngine & ReportGenerator...",
-    );
+    console.log("[Service Facade] Interview complete. Generating final evaluation via DecisionEngine & ReportGenerator...");
     events.push(createEvent("INTERVIEW_ENDED", turn, {}));
-
+    
     const { closingText, evaluation } = await generateFinalEvaluationOrchestrator(
       blueprint,
       runtimeAfterAnswer,
       conversation,
-      DEFAULT_NVIDIA_API_KEY,
+      DEFAULT_NVIDIA_API_KEY
     );
 
-    events.push(
-      createEvent("EVALUATION_GENERATED", turn, {
-        overallScore: evaluation.overallScore,
-        recommendation: evaluation.recommendation,
-      }),
-    );
-    return {
-      question: closingText,
-      updatedRuntime: runtimeAfterAnswer,
-      events,
-      isComplete: true,
-      evaluation,
-      closingText,
-    };
+    events.push(createEvent("EVALUATION_GENERATED", turn, { overallScore: evaluation.overallScore, recommendation: evaluation.recommendation }));
+    return { question: closingText, updatedRuntime: runtimeAfterAnswer, events, isComplete: true, evaluation, closingText };
   }
 
   // 3. Generate Next Question via Orchestrator Pipeline (StageManager -> DifficultyEngine -> PromptBuilder -> NvidiaProvider -> ResponseParser -> DuplicateDetector)
@@ -161,51 +134,30 @@ export async function processAnswer(
     blueprint,
     runtimeAfterAnswer,
     conversation,
-    analysis,
+    analysis
   );
 
   if (nextResult.stageAdvanced) {
-    events.push(
-      createEvent("STAGE_ADVANCED", turn, {
-        newStageIndex: nextResult.updatedRuntime.currentStageIndex,
-      }),
-    );
+    events.push(createEvent("STAGE_ADVANCED", turn, { newStageIndex: nextResult.updatedRuntime.currentStageIndex }));
   }
 
   if (nextResult.updatedRuntime.currentDifficulty !== currentRuntime.currentDifficulty) {
     const fromIdx = DIFFICULTY_LEVELS.indexOf(currentRuntime.currentDifficulty);
     const toIdx = DIFFICULTY_LEVELS.indexOf(nextResult.updatedRuntime.currentDifficulty);
     const dir = toIdx > fromIdx ? "DIFFICULTY_INCREASED" : "DIFFICULTY_DECREASED";
-    events.push(
-      createEvent(dir, turn, {
-        from: currentRuntime.currentDifficulty,
-        to: nextResult.updatedRuntime.currentDifficulty,
-      }),
-    );
+    events.push(createEvent(dir, turn, { from: currentRuntime.currentDifficulty, to: nextResult.updatedRuntime.currentDifficulty }));
   }
 
-  events.push(
-    createEvent("QUESTION_GENERATED", turn, {
-      question: nextResult.question.substring(0, 100),
-      difficulty: nextResult.updatedRuntime.currentDifficulty,
-    }),
-  );
+  events.push(createEvent("QUESTION_GENERATED", turn, { question: nextResult.question.substring(0, 100), difficulty: nextResult.updatedRuntime.currentDifficulty }));
 
   if (nextResult.isComplete) {
     const { closingText, evaluation } = await generateFinalEvaluationOrchestrator(
       blueprint,
       nextResult.updatedRuntime,
       conversation,
-      DEFAULT_NVIDIA_API_KEY,
+      DEFAULT_NVIDIA_API_KEY
     );
-    return {
-      question: closingText,
-      updatedRuntime: nextResult.updatedRuntime,
-      events,
-      isComplete: true,
-      evaluation,
-      closingText,
-    };
+    return { question: closingText, updatedRuntime: nextResult.updatedRuntime, events, isComplete: true, evaluation, closingText };
   }
 
   return {
@@ -213,7 +165,7 @@ export async function processAnswer(
     updatedRuntime: nextResult.updatedRuntime,
     events,
     isComplete: false,
-    structured: nextResult.structured,
+    structured: nextResult.structured
   };
 }
 
@@ -221,12 +173,7 @@ export async function processAnswer(
 export async function generateFinalEvaluation(
   blueprint: InterviewBlueprint,
   runtime: InterviewRuntime,
-  conversation: InterviewMessage[],
+  conversation: InterviewMessage[]
 ): Promise<{ closingText: string; evaluation: AIInterviewEvaluation }> {
-  return await generateFinalEvaluationOrchestrator(
-    blueprint,
-    runtime,
-    conversation,
-    DEFAULT_NVIDIA_API_KEY,
-  );
+  return await generateFinalEvaluationOrchestrator(blueprint, runtime, conversation, DEFAULT_NVIDIA_API_KEY);
 }

@@ -5,11 +5,7 @@ import { settingsService } from "@/services/settingsService";
 export function useSettings<T>(key: string = "system_settings", defaultValue?: T) {
   const queryClient = useQueryClient();
 
-  const {
-    data: settings = defaultValue,
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: settings = defaultValue, isLoading, error } = useQuery({
     queryKey: ["settings", key],
     queryFn: async () => {
       const data = await settingsService.getSettings<T>(key);

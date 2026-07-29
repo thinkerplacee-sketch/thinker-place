@@ -6,16 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SectionCard } from "@/components/candidate/ui";
-import {
-  MapPin,
-  Briefcase,
-  Bookmark,
-  Share2,
-  Building2,
-  CheckCircle2,
-  ArrowLeft,
-  ShieldAlert,
-} from "lucide-react";
+import { MapPin, Briefcase, Bookmark, Share2, Building2, CheckCircle2, ArrowLeft, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/candidate/jobs/$jobId")({ component: JobDetails });
@@ -72,10 +63,7 @@ function JobDetails() {
 
   return (
     <div className="space-y-6">
-      <Link
-        to="/candidate/jobs"
-        className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
-      >
+      <Link to="/candidate/jobs" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
         <ArrowLeft className="h-4 w-4" /> Back to jobs
       </Link>
 
@@ -112,10 +100,7 @@ function JobDetails() {
               <Briefcase className="h-4 w-4" />
               {job.experience_level}
             </span>
-            <Badge
-              className="rounded-full bg-success/10 text-success border-success/20"
-              variant="outline"
-            >
+            <Badge className="rounded-full bg-success/10 text-success border-success/20" variant="outline">
               {job.salary_range || "Market Rate"}
             </Badge>
           </div>
@@ -145,8 +130,7 @@ function JobDetails() {
         <div className="space-y-4">
           <SectionCard title="About Company">
             <div className="text-sm text-muted-foreground">
-              THINKER PLACE is an AI-powered enterprise HR automation platform designed to make
-              career transitions and recruitment workflows efficient.
+              THINKER PLACE is an AI-powered enterprise HR automation platform designed to make career transitions and recruitment workflows efficient.
             </div>
           </SectionCard>
         </div>
@@ -154,3 +138,4 @@ function JobDetails() {
     </div>
   );
 }
+

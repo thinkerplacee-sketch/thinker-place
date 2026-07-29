@@ -30,7 +30,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Video, Calendar, ShieldAlert, Award, Star, ExternalLink, Sparkles } from "lucide-react";
+import {
+  Video, Calendar, ShieldAlert, Award, Star, ExternalLink, Sparkles
+} from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/interviews")({
@@ -85,7 +87,7 @@ function AdminInterviews() {
         application_id: applicationId,
         type,
         scheduled_at: new Date(scheduledAt).toISOString(),
-        status: "Scheduled",
+        status: "Scheduled"
       });
       toast.success("Interview scheduled successfully!");
       setScheduleOpen(false);
@@ -111,7 +113,7 @@ function AdminInterviews() {
         score: parseInt(score, 10),
         feedback,
         recommendation,
-        status: "Completed",
+        status: "Completed"
       });
       toast.success("Interview evaluation submitted successfully!");
       setEvalOpen(false);
@@ -143,11 +145,11 @@ function AdminInterviews() {
         score: latestReport.accuracy || 50,
         feedback: latestReport.feedback || "",
         recommendation: rec,
-        status: status as any,
+        status: status as any
       });
 
       // Update the overarching Application Status to Offer or Rejected
-      const relatedInterview = interviews.find((i) => i.id === latestReport.interview_id);
+      const relatedInterview = interviews.find(i => i.id === latestReport.interview_id);
       if (relatedInterview?.application_id) {
         if (rec === "Proceed to Next Stage") {
           await updateAppStatus({ id: relatedInterview.application_id, status: "Offer" });
@@ -178,14 +180,10 @@ function AdminInterviews() {
         </div>
         <div className="flex gap-2">
           {latestReport && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                localStorage.removeItem("lastInterviewReport");
-                setLatestReport(null);
-              }}
-              className="rounded-xl border-destructive/50 text-destructive hover:bg-destructive/10"
-            >
+            <Button variant="outline" onClick={() => {
+              localStorage.removeItem("lastInterviewReport");
+              setLatestReport(null);
+            }} className="rounded-xl border-destructive/50 text-destructive hover:bg-destructive/10">
               Clear Report
             </Button>
           )}
@@ -204,17 +202,13 @@ function AdminInterviews() {
                 <Sparkles className="h-6 w-6 text-primary" />
                 <h2 className="text-2xl font-bold">Comprehensive AI Evaluation Report</h2>
               </div>
-              <p className="text-muted-foreground">
-                Evidence-based evaluation generated from the 40-minute adaptive interview session.
-              </p>
+              <p className="text-muted-foreground">Evidence-based evaluation generated from the 40-minute adaptive interview session.</p>
             </div>
             <div className="flex items-center gap-3">
               <Badge className="bg-primary/10 text-primary border-none px-4 py-2 text-sm font-bold rounded-full">
                 {latestReport.recommendation?.toUpperCase() || "REVIEW REQUIRED"}
               </Badge>
-              <Badge
-                className={`px-4 py-2 text-sm font-bold rounded-full border-none ${latestReport.resumeAuthenticity === "High" ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"}`}
-              >
+              <Badge className={`px-4 py-2 text-sm font-bold rounded-full border-none ${latestReport.resumeAuthenticity === "High" ? "bg-emerald-500/10 text-emerald-500" : "bg-amber-500/10 text-amber-500"}`}>
                 Authenticity: {latestReport.resumeAuthenticity || "High"}
               </Badge>
             </div>
@@ -223,39 +217,16 @@ function AdminInterviews() {
           {/* 8-Dimensional Metric Gauges Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-8">
             {[
-              {
-                label: "Overall Score",
-                score: latestReport.overallScore || latestReport.accuracy || 85,
-                color: "text-blue-500",
-              },
+              { label: "Overall Score", score: latestReport.overallScore || latestReport.accuracy || 85, color: "text-blue-500" },
               { label: "Technical", score: latestReport.technical || 85, color: "text-indigo-500" },
-              {
-                label: "Communication",
-                score: latestReport.communication || 88,
-                color: "text-emerald-500",
-              },
-              {
-                label: "Problem Solving",
-                score: latestReport.problemSolving || 86,
-                color: "text-purple-500",
-              },
-              {
-                label: "Leadership",
-                score: latestReport.leadership || 78,
-                color: "text-amber-500",
-              },
+              { label: "Communication", score: latestReport.communication || 88, color: "text-emerald-500" },
+              { label: "Problem Solving", score: latestReport.problemSolving || 86, color: "text-purple-500" },
+              { label: "Leadership", score: latestReport.leadership || 78, color: "text-amber-500" },
               { label: "Confidence", score: latestReport.confidence || 84, color: "text-cyan-500" },
               { label: "Job Match", score: latestReport.jobMatch || 89, color: "text-teal-500" },
-              {
-                label: "Exp Match",
-                score: latestReport.experienceMatch || 91,
-                color: "text-rose-500",
-              },
+              { label: "Exp Match", score: latestReport.experienceMatch || 91, color: "text-rose-500" },
             ].map((m, idx) => (
-              <div
-                key={idx}
-                className="bg-background border border-border rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm"
-              >
+              <div key={idx} className="bg-background border border-border rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-sm">
                 <div className={`text-2xl font-black ${m.color} mb-1`}>{m.score}%</div>
                 <div className="text-[11px] font-semibold text-muted-foreground">{m.label}</div>
               </div>
@@ -265,22 +236,10 @@ function AdminInterviews() {
           {/* Skills Verification Tag Cloud */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div className="bg-background border border-border rounded-2xl p-5 shadow-sm">
-              <h3 className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-3">
-                Verified Skills (Demonstrated)
-              </h3>
+              <h3 className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-3">Verified Skills (Demonstrated)</h3>
               <div className="flex flex-wrap gap-2">
-                {(
-                  latestReport.verifiedSkills || [
-                    "React Architecture",
-                    "TypeScript",
-                    "API Design",
-                    "State Management",
-                  ]
-                ).map((sk: string, i: number) => (
-                  <Badge
-                    key={i}
-                    className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-medium px-3 py-1 rounded-xl"
-                  >
+                {(latestReport.verifiedSkills || ["React Architecture", "TypeScript", "API Design", "State Management"]).map((sk: string, i: number) => (
+                  <Badge key={i} className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-medium px-3 py-1 rounded-xl">
                     ✓ {sk}
                   </Badge>
                 ))}
@@ -288,20 +247,10 @@ function AdminInterviews() {
             </div>
 
             <div className="bg-background border border-border rounded-2xl p-5 shadow-sm">
-              <h3 className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-3">
-                Areas for Growth / Missing Skills
-              </h3>
+              <h3 className="text-xs font-bold uppercase text-muted-foreground tracking-wider mb-3">Areas for Growth / Missing Skills</h3>
               <div className="flex flex-wrap gap-2">
-                {(
-                  latestReport.missingSkills || [
-                    "Advanced DevOps Deployment",
-                    "Automated Testing Coverage",
-                  ]
-                ).map((sk: string, i: number) => (
-                  <Badge
-                    key={i}
-                    className="bg-amber-500/10 text-amber-600 border-amber-500/20 font-medium px-3 py-1 rounded-xl"
-                  >
+                {(latestReport.missingSkills || ["Advanced DevOps Deployment", "Automated Testing Coverage"]).map((sk: string, i: number) => (
+                  <Badge key={i} className="bg-amber-500/10 text-amber-600 border-amber-500/20 font-medium px-3 py-1 rounded-xl">
                     ! {sk}
                   </Badge>
                 ))}
@@ -312,62 +261,30 @@ function AdminInterviews() {
           {/* Detailed Summary & Next Steps */}
           <div className="bg-background border border-border rounded-2xl p-6 shadow-sm space-y-4">
             <div>
-              <h3 className="text-sm font-bold text-foreground mb-1">
-                Interview Summary & Evidence
-              </h3>
+              <h3 className="text-sm font-bold text-foreground mb-1">Interview Summary & Evidence</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                {latestReport.interviewSummary ||
-                  latestReport.feedback ||
-                  "Candidate demonstrated strong domain knowledge and answered technical follow-ups with concrete evidence."}
+                {latestReport.interviewSummary || latestReport.feedback || "Candidate demonstrated strong domain knowledge and answered technical follow-ups with concrete evidence."}
               </p>
             </div>
             {latestReport.nextStepRecommendation && (
               <div className="pt-3 border-t border-border/50 flex items-center gap-2 text-xs font-semibold text-primary">
-                <Sparkles className="h-4 w-4" /> AI Next Step Recommendation:{" "}
-                <span className="text-foreground">{latestReport.nextStepRecommendation}</span>
+                <Sparkles className="h-4 w-4" /> AI Next Step Recommendation: <span className="text-foreground">{latestReport.nextStepRecommendation}</span>
               </div>
             )}
           </div>
 
           {/* HR Decision Action Bar */}
           <div className="flex flex-wrap items-center justify-end gap-3 mt-6 pt-6 border-t border-border/50">
-            <Button
-              variant="outline"
-              className="rounded-xl"
-              onClick={() =>
-                handleDecision("Scheduled", "Candidate placed on Hold.", "Hold for Review")
-              }
-            >
+            <Button variant="outline" className="rounded-xl" onClick={() => handleDecision("Scheduled", "Candidate placed on Hold.", "Hold for Review")}>
               Hold for Review
             </Button>
-            <Button
-              variant="outline"
-              className="rounded-xl border-primary/40 text-primary hover:bg-primary/5 font-semibold"
-              onClick={() =>
-                handleDecision(
-                  "Scheduled",
-                  "Next round scheduled with HR Panel.",
-                  "Schedule Panel Round",
-                )
-              }
-            >
+            <Button variant="outline" className="rounded-xl border-primary/40 text-primary hover:bg-primary/5 font-semibold" onClick={() => handleDecision("Scheduled", "Next round scheduled with HR Panel.", "Schedule Panel Round")}>
               Schedule Technical Panel Round
             </Button>
-            <Button
-              variant="destructive"
-              className="rounded-xl shadow-soft"
-              onClick={() =>
-                handleDecision("Completed", "Candidate profile rejected.", "Reject Profile")
-              }
-            >
+            <Button variant="destructive" className="rounded-xl shadow-soft" onClick={() => handleDecision("Completed", "Candidate profile rejected.", "Reject Profile")}>
               Reject Candidate
             </Button>
-            <Button
-              className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-soft font-semibold"
-              onClick={() =>
-                handleDecision("Completed", "Offer initiated for candidate!", "Proceed to Offer")
-              }
-            >
+            <Button className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-soft font-semibold" onClick={() => handleDecision("Completed", "Offer initiated for candidate!", "Proceed to Offer")}>
               Proceed to Offer
             </Button>
           </div>
@@ -385,75 +302,53 @@ function AdminInterviews() {
           </p>
         </div>
         <div className="w-full">
-          {applications.filter(
-            (app) =>
-              !["Rejected", "Hired", "Offer"].includes(app.status) &&
-              !interviews.some((iv) => iv.application_id === app.id),
-          ).length === 0 ? (
+          {applications.filter(app => !["Rejected", "Hired", "Offer"].includes(app.status) && !interviews.some(iv => iv.application_id === app.id)).length === 0 ? (
             <div className="p-16 text-center space-y-4">
               <div className="mx-auto h-12 w-12 rounded-xl bg-muted grid place-items-center text-muted-foreground">
                 <Sparkles className="h-6 w-6" />
               </div>
               <div className="space-y-1">
                 <h3 className="font-semibold text-sm">No pending interviews</h3>
-                <p className="text-xs text-muted-foreground">
-                  Candidates who pass their assessment will appear here.
-                </p>
+                <p className="text-xs text-muted-foreground">Candidates who pass their assessment will appear here.</p>
               </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 lg:p-6 pt-2 lg:pt-2">
-              {applications
-                .filter(
-                  (app) =>
-                    !["Rejected", "Hired", "Offer"].includes(app.status) &&
-                    !interviews.some((iv) => iv.application_id === app.id),
-                )
-                .map((app) => (
-                  <div
-                    key={app.id}
-                    className="bg-background border border-border rounded-2xl p-4 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow group relative overflow-hidden"
-                  >
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-[100px] -z-10 group-hover:bg-primary/10 transition-colors" />
-
-                    <div className="flex items-start gap-3">
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-foreground text-sm truncate">
-                          {app.profiles?.name}
-                        </div>
-                        <div className="text-[10px] text-muted-foreground truncate">
-                          {app.profiles?.email}
-                        </div>
-                        <div className="mt-1.5">
-                          <Badge
-                            variant="secondary"
-                            className="text-[10px] rounded-md font-medium px-1.5 py-0"
-                          >
-                            {app.jobs?.title}
-                          </Badge>
-                        </div>
+              {applications.filter(app => !["Rejected", "Hired", "Offer"].includes(app.status) && !interviews.some(iv => iv.application_id === app.id)).map((app) => (
+                <div key={app.id} className="bg-background border border-border rounded-2xl p-4 flex flex-col justify-between space-y-4 hover:shadow-md transition-shadow group relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-[100px] -z-10 group-hover:bg-primary/10 transition-colors" />
+                  
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="font-bold text-foreground text-sm truncate">{app.profiles?.name}</div>
+                      <div className="text-[10px] text-muted-foreground truncate">{app.profiles?.email}</div>
+                      <div className="mt-1.5">
+                        <Badge variant="secondary" className="text-[10px] rounded-md font-medium px-1.5 py-0">
+                          {app.jobs?.title}
+                        </Badge>
                       </div>
                     </div>
-
-                    <div className="flex items-center justify-between mt-auto pt-2 border-t border-border/50">
-                      <Badge className="bg-primary/10 text-primary border-transparent rounded-full px-2 py-0.5 text-[10px] font-bold">
-                        Pending Schedule
-                      </Badge>
-                      <Button
-                        variant="default"
-                        size="sm"
-                        onClick={() => {
-                          setApplicationId(app.id);
-                          setScheduledAt("");
-                          setScheduleOpen(true);
-                        }}
-                        className="rounded-xl text-[11px] h-8 px-4 shadow-soft font-semibold"
-                      >
-                        Schedule
-                      </Button>
-                    </div>
                   </div>
-                ))}
+                  
+                  <div className="flex items-center justify-between mt-auto pt-2 border-t border-border/50">
+                    <Badge className="bg-primary/10 text-primary border-transparent rounded-full px-2 py-0.5 text-[10px] font-bold">
+                      Pending Schedule
+                    </Badge>
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={() => {
+                        setApplicationId(app.id);
+                        setScheduledAt("");
+                        setScheduleOpen(true);
+                      }}
+                      className="rounded-xl text-[11px] h-8 px-4 shadow-soft font-semibold"
+                    >
+                      Schedule
+                    </Button>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
@@ -501,44 +396,27 @@ function AdminInterviews() {
                   const department = iv.department || "Engineering";
                   const requiredSkills = iv.requirements || "React, TypeScript, Problem Solving";
                   const experienceLevel = iv.experience_level || "3-5 years";
-                  localStorage.setItem(
-                    "thinker_place_active_interview_context",
-                    JSON.stringify({
-                      roomId: iv.id,
-                      jobTitle,
-                      department,
-                      experienceLevel,
-                      requiredSkills:
-                        typeof requiredSkills === "string"
-                          ? requiredSkills
-                              .split(",")
-                              .map((s: string) => s.trim())
-                              .filter(Boolean)
-                          : requiredSkills,
-                      candidateName: candidateName || "Candidate",
-                      type: iv.type || "Technical",
-                    }),
-                  );
+                  localStorage.setItem("thinker_place_active_interview_context", JSON.stringify({
+                    roomId: iv.id,
+                    jobTitle,
+                    department,
+                    experienceLevel,
+                    requiredSkills: typeof requiredSkills === "string" ? requiredSkills.split(",").map((s: string) => s.trim()).filter(Boolean) : requiredSkills,
+                    candidateName: candidateName || "Candidate",
+                    type: iv.type || "Technical"
+                  }));
                 };
 
                 return (
-                  <div
-                    key={iv.id || Math.random()}
-                    className="bg-background border border-border rounded-2xl p-4 flex flex-col space-y-4 hover:shadow-md transition-shadow relative overflow-hidden group"
-                  >
+                  <div key={iv.id || Math.random()} className="bg-background border border-border rounded-2xl p-4 flex flex-col space-y-4 hover:shadow-md transition-shadow relative overflow-hidden group">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-[120px] -z-10 group-hover:bg-primary/10 transition-colors" />
-
+                    
                     {/* Header: Candidate Info + Status */}
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="min-w-0">
-                          <div className="font-bold text-foreground text-sm truncate">
-                            {candidateName}
-                          </div>
-                          <Badge
-                            variant="outline"
-                            className="mt-1 rounded-full border-border font-medium bg-muted/40 text-[10px] px-2 py-0"
-                          >
+                          <div className="font-bold text-foreground text-sm truncate">{candidateName}</div>
+                          <Badge variant="outline" className="mt-1 rounded-full border-border font-medium bg-muted/40 text-[10px] px-2 py-0">
                             {iv.type} Panel
                           </Badge>
                         </div>
@@ -548,8 +426,8 @@ function AdminInterviews() {
                           iv.status === "Completed"
                             ? "bg-success/15 text-success"
                             : iv.status === "Scheduled"
-                              ? "bg-primary/15 text-primary"
-                              : "bg-destructive/15 text-destructive"
+                            ? "bg-primary/15 text-primary"
+                            : "bg-destructive/15 text-destructive"
                         }`}
                       >
                         {iv.status}
@@ -559,9 +437,7 @@ function AdminInterviews() {
                     {/* Details Grid */}
                     <div className="grid grid-cols-2 gap-3 text-xs bg-muted/30 p-3 rounded-xl border border-border/50">
                       <div>
-                        <div className="text-muted-foreground mb-1 text-[10px] font-semibold uppercase tracking-wider">
-                          Date & Time
-                        </div>
+                        <div className="text-muted-foreground mb-1 text-[10px] font-semibold uppercase tracking-wider">Date & Time</div>
                         <div className="font-medium flex items-center gap-1">
                           <Calendar className="h-3 w-3 text-primary/70" />
                           {new Date(iv.scheduled_at).toLocaleDateString(undefined, {
@@ -573,16 +449,10 @@ function AdminInterviews() {
                         </div>
                       </div>
                       <div>
-                        <div className="text-muted-foreground mb-1 text-[10px] font-semibold uppercase tracking-wider">
-                          Meeting Link
-                        </div>
+                        <div className="text-muted-foreground mb-1 text-[10px] font-semibold uppercase tracking-wider">Meeting Link</div>
                         {iv.meeting_link ? (
                           <a
-                            href={
-                              iv.meeting_link.includes("meet.google.com")
-                                ? `/interview/${iv.id || "test"}`
-                                : iv.meeting_link
-                            }
+                            href={iv.meeting_link.includes('meet.google.com') ? `/interview/${iv.id || 'test'}` : iv.meeting_link}
                             onClick={handleJoin}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -637,35 +507,23 @@ function AdminInterviews() {
           </DialogHeader>
           <form onSubmit={handleScheduleSubmit} className="space-y-4 pt-2">
             <div className="space-y-1.5">
-              <Label
-                htmlFor="appSelect"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Candidate Application
-              </Label>
+              <Label htmlFor="appSelect" className="font-semibold text-xs text-muted-foreground uppercase">Candidate Application</Label>
               <Select value={applicationId} onValueChange={setApplicationId}>
                 <SelectTrigger id="appSelect" className="rounded-xl border-border bg-muted/20">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
-                  {applications
-                    .filter((app) => !["Rejected", "Hired", "Offer"].includes(app.status))
-                    .map((app) => (
-                      <SelectItem key={app.id} value={app.id}>
-                        {app.profiles?.name} — {app.jobs?.title}
-                      </SelectItem>
-                    ))}
+                  {applications.filter(app => !["Rejected", "Hired", "Offer"].includes(app.status)).map((app) => (
+                    <SelectItem key={app.id} value={app.id}>
+                      {app.profiles?.name} — {app.jobs?.title}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="typeSelect"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Interview Type
-              </Label>
+              <Label htmlFor="typeSelect" className="font-semibold text-xs text-muted-foreground uppercase">Interview Type</Label>
               <Select value={type} onValueChange={(val: any) => setType(val)}>
                 <SelectTrigger id="typeSelect" className="rounded-xl border-border bg-muted/20">
                   <SelectValue />
@@ -678,12 +536,7 @@ function AdminInterviews() {
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="dateTime"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Scheduled Date & Time
-              </Label>
+              <Label htmlFor="dateTime" className="font-semibold text-xs text-muted-foreground uppercase">Scheduled Date & Time</Label>
               <Input
                 id="dateTime"
                 type="datetime-local"
@@ -695,12 +548,7 @@ function AdminInterviews() {
             </div>
 
             <DialogFooter className="pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setScheduleOpen(false)}
-                className="rounded-xl flex-1"
-              >
+              <Button type="button" variant="outline" onClick={() => setScheduleOpen(false)} className="rounded-xl flex-1">
                 Cancel
               </Button>
               <Button type="submit" className="rounded-xl flex-1 shadow-soft">
@@ -721,12 +569,7 @@ function AdminInterviews() {
           </DialogHeader>
           <form onSubmit={handleEvalSubmit} className="space-y-4 pt-2">
             <div className="space-y-1.5">
-              <Label
-                htmlFor="score"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Technical Score (0-100)
-              </Label>
+              <Label htmlFor="score" className="font-semibold text-xs text-muted-foreground uppercase">Technical Score (0-100)</Label>
               <Input
                 id="score"
                 type="number"
@@ -741,12 +584,7 @@ function AdminInterviews() {
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="recommendation"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Recruitment Action
-              </Label>
+              <Label htmlFor="recommendation" className="font-semibold text-xs text-muted-foreground uppercase">Recruitment Action</Label>
               <Select value={recommendation} onValueChange={setRecommendation}>
                 <SelectTrigger id="recommendation" className="rounded-xl border-border bg-muted/20">
                   <SelectValue />
@@ -761,12 +599,7 @@ function AdminInterviews() {
             </div>
 
             <div className="space-y-1.5">
-              <Label
-                htmlFor="feedback"
-                className="font-semibold text-xs text-muted-foreground uppercase"
-              >
-                Panel Evaluation Feedback
-              </Label>
+              <Label htmlFor="feedback" className="font-semibold text-xs text-muted-foreground uppercase">Panel Evaluation Feedback</Label>
               <Textarea
                 id="feedback"
                 required
@@ -778,12 +611,7 @@ function AdminInterviews() {
             </div>
 
             <DialogFooter className="pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setEvalOpen(false)}
-                className="rounded-xl flex-1"
-              >
+              <Button type="button" variant="outline" onClick={() => setEvalOpen(false)} className="rounded-xl flex-1">
                 Cancel
               </Button>
               <Button type="submit" className="rounded-xl flex-1 shadow-soft">

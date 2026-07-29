@@ -5,21 +5,15 @@ import { resumeAIService } from "@/services/resumeAIService";
 export function useResumeAI(resumeId?: string, jobId?: string) {
   const queryClient = useQueryClient();
 
-  const {
-    data: analysis = null,
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: analysis = null, isLoading, error } = useQuery({
     queryKey: ["resumeAIAnalysis", resumeId],
-    queryFn: () =>
-      resumeId ? resumeAIService.getAnalysisByResumeId(resumeId) : Promise.resolve(null),
+    queryFn: () => (resumeId ? resumeAIService.getAnalysisByResumeId(resumeId) : Promise.resolve(null)),
     enabled: !!resumeId,
   });
 
   const analyzeMutation = useMutation({
     mutationFn: () => {
-      if (!resumeId || !jobId)
-        throw new Error("Resume ID and Job ID are required for AI analysis.");
+      if (!resumeId || !jobId) throw new Error("Resume ID and Job ID are required for AI analysis.");
       return resumeAIService.analyzeResume(resumeId, jobId);
     },
     onSuccess: () => {

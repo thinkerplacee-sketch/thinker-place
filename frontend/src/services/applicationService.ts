@@ -2,6 +2,7 @@
 import { supabase } from "@/lib/supabaseClient";
 import { ApplicationStatusType } from "@/constants";
 import { ApiError } from "@/utils/errors";
+import { isPlaceholderMode, localDB } from "./localDatabase";
 
 export interface ApplicationData {
   id: string;
@@ -26,12 +27,33 @@ export interface ApplicationData {
 }
 
 export const applicationService = {
-  async getApplications(filters?: {
-    jobId?: string;
-    candidateId?: string;
-    status?: ApplicationStatusType;
-  }): Promise<ApplicationData[]> {
-    let query = supabase.from("applications").select(`
+  async getApplications(filters?: { jobId?: string; candidateId?: string; status?: ApplicationStatusType }): Promise<ApplicationData[]> {
+    if (isPlaceholderMode()) {
+      let apps = localDB.getTable("thinker_place_applications");
+      const profiles = localDB.getTable("thinker_place_profiles");
+      const jobs = localDB.getTable("thinker_place_jobs");
+
+      const joined = apps.map((app) => {
+        const prof = profiles.find((p) => p.id === app.candidate_id);
+        const j = jobs.find((job) => job.id === app.job_id);
+        return {
+          ...app,
+          profiles: prof ? { name: prof.name, email: prof.email, avatar_url: prof.avatar_url || null } : undefined,
+          jobs: j ? { title: j.title, department: j.department, location: j.location } : undefined,
+        };
+      });
+
+      let filtered = joined;
+      if (filters?.jobId) filtered = filtered.filter((a) => a.job_id === filters.jobId);
+      if (filters?.candidateId) filtered = filtered.filter((a) => a.candidate_id === filters.candidateId);
+      if (filters?.status) filtered = filtered.filter((a) => a.status === filters.status);
+
+      return filtered;
+    }
+
+    let query = supabase
+      .from("applications")
+      .select(`
         *,
         profiles:candidate_id(name, email, avatar_url),
         jobs:job_id(title, department, location)
@@ -49,15 +71,20 @@ export const applicationService = {
   },
 
   async getApplicationById(id: string): Promise<ApplicationData> {
+    if (isPlaceholderMode()) {
+      const apps = await this.getApplications();
+      const app = apps.find((a) => a.id === id);
+      if (!app) throw new ApiError("Application not found.");
+      return app;
+    }
+
     const { data, error } = await supabase
       .from("applications")
-      .select(
-        `
+      .select(`
         *,
         profiles:candidate_id(name, email, avatar_url),
         jobs:job_id(title, department, location)
-      `,
-      )
+      `)
       .eq("id", id)
       .single();
 
@@ -67,11 +94,37 @@ export const applicationService = {
     return data as any as ApplicationData;
   },
 
-  async createApplication(
-    candidateId: string,
-    jobId: string,
-    extraData?: { resumeUrl?: string | null; answers?: any },
-  ): Promise<ApplicationData> {
+  async createApplication(candidateId: string, jobId: string, extraData?: { resumeUrl?: string | null, answers?: any }): Promise<ApplicationData> {
+    if (isPlaceholderMode()) {
+      const apps = localDB.getTable("thinker_place_applications");
+      const existing = apps.find((a) => a.candidate_id === candidateId && a.job_id === jobId);
+      if (existing) {
+        throw new ApiError("You have already applied for this job posting.");
+      }
+
+      const profiles = localDB.getTable("thinker_place_profiles") || [];
+      const prof = profiles.find((p: any) => p.id === candidateId);
+      const candidateName = prof?.name || prof?.full_name || "Candidate";
+
+      const newApp = {
+        id: "app-" + Math.random().toString(36).substring(7),
+        candidate_id: candidateId,
+        candidate_name: candidateName,
+        candidateName: candidateName,
+        job_id: jobId,
+        status: "Applied" as ApplicationStatusType,
+        ats_score: 0,
+        resume_url: extraData?.resumeUrl || null,
+        answers: extraData?.answers || null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+
+      apps.push(newApp);
+      localDB.saveTable("thinker_place_applications", apps);
+      return newApp;
+    }
+
     // 1. Business Rule: Check for duplicate active applications to the same job
     const { data: existing } = await supabase
       .from("applications")
@@ -86,15 +139,13 @@ export const applicationService = {
 
     const { data, error } = await supabase
       .from("applications")
-      .insert([
-        {
-          candidate_id: candidateId,
-          job_id: jobId,
-          status: "Applied",
-          resume_url: extraData?.resumeUrl || null,
-          answers: extraData?.answers || null,
-        },
-      ])
+      .insert([{ 
+        candidate_id: candidateId, 
+        job_id: jobId, 
+        status: "Applied",
+        resume_url: extraData?.resumeUrl || null,
+        answers: extraData?.answers || null
+      }])
       .select()
       .single();
 
@@ -105,10 +156,18 @@ export const applicationService = {
     return data as ApplicationData;
   },
 
-  async updateApplicationStatus(
-    id: string,
-    status: ApplicationStatusType,
-  ): Promise<ApplicationData> {
+  async updateApplicationStatus(id: string, status: ApplicationStatusType): Promise<ApplicationData> {
+    if (isPlaceholderMode()) {
+      const apps = localDB.getTable("thinker_place_applications");
+      const index = apps.findIndex((a) => a.id === id);
+      if (index === -1) throw new ApiError("Application not found.");
+
+      apps[index].status = status;
+      apps[index].updated_at = new Date().toISOString();
+      localDB.saveTable("thinker_place_applications", apps);
+      return apps[index];
+    }
+
     const { data, error } = await supabase
       .from("applications")
       .update({ status })
@@ -127,6 +186,17 @@ export const applicationService = {
       throw new ApiError("ATS score must be between 0 and 100.");
     }
 
+    if (isPlaceholderMode()) {
+      const apps = localDB.getTable("thinker_place_applications");
+      const index = apps.findIndex((a) => a.id === id);
+      if (index === -1) throw new ApiError("Application not found.");
+
+      apps[index].ats_score = atsScore;
+      apps[index].updated_at = new Date().toISOString();
+      localDB.saveTable("thinker_place_applications", apps);
+      return apps[index];
+    }
+
     const { data, error } = await supabase
       .from("applications")
       .update({ ats_score: atsScore })
@@ -138,5 +208,5 @@ export const applicationService = {
       throw new ApiError(error?.message || "Could not update ATS score.");
     }
     return data as ApplicationData;
-  },
+  }
 };

@@ -5,11 +5,7 @@ import { calendarService, CalendarEventData } from "@/services/calendarService";
 export function useCalendar(userId?: string) {
   const queryClient = useQueryClient();
 
-  const {
-    data: events = [],
-    isLoading,
-    error,
-  } = useQuery({
+  const { data: events = [], isLoading, error } = useQuery({
     queryKey: ["calendarEvents", userId],
     queryFn: () => (userId ? calendarService.getEvents(userId) : Promise.resolve([])),
     enabled: !!userId,

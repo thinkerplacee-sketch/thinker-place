@@ -13,8 +13,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Search, Users, Mail, Calendar, Eye, ShieldAlert } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Search, Users, Mail, Calendar, Eye, ShieldAlert
+} from "lucide-react";
 
 export const Route = createFileRoute("/admin/candidates")({
   component: AdminCandidates,
@@ -76,9 +82,7 @@ function AdminCandidates() {
             </div>
             <div className="space-y-1">
               <h3 className="font-semibold text-sm">No candidates registered</h3>
-              <p className="text-xs text-muted-foreground">
-                Talents will appear here when they register on the portal.
-              </p>
+              <p className="text-xs text-muted-foreground">Talents will appear here when they register on the portal.</p>
             </div>
           </div>
         ) : (
@@ -95,56 +99,52 @@ function AdminCandidates() {
               </TableHeader>
               <TableBody>
                 {candidates.map((cand) => (
-                  <TableRow
-                    key={cand.id}
-                    className="border-b border-border hover:bg-muted/40 transition cursor-pointer"
-                    onClick={() => {
-                      setSelectedCandidate(cand);
-                      setModalOpen(true);
-                    }}
-                  >
-                    <TableCell className="align-middle">
-                      <div className="flex items-center gap-3">
-                        <div className="min-w-0">
-                          <div className="font-semibold text-foreground truncate">
-                            {cand.name || "Unnamed Candidate"}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground truncate">
-                            ID: {cand.id.substring(0, 8)}
+                    <TableRow 
+                      key={cand.id} 
+                      className="border-b border-border hover:bg-muted/40 transition cursor-pointer"
+                      onClick={() => {
+                        setSelectedCandidate(cand);
+                        setModalOpen(true);
+                      }}
+                    >
+                      <TableCell className="align-middle">
+                        <div className="flex items-center gap-3">
+                          <div className="min-w-0">
+                            <div className="font-semibold text-foreground truncate">{cand.name || "Unnamed Candidate"}</div>
+                            <div className="text-[10px] text-muted-foreground truncate">ID: {cand.id.substring(0, 8)}</div>
                           </div>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="align-middle">
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <Mail className="h-3.5 w-3.5" /> {cand.email}
-                      </div>
-                    </TableCell>
-                    <TableCell className="align-middle">
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <Calendar className="h-3.5 w-3.5" />
-                        {new Date(cand.created_at).toLocaleDateString(undefined, {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </div>
-                    </TableCell>
-                    <TableCell className="align-middle font-bold text-sm">
-                      {getApplicationsCount(cand.id)}
-                    </TableCell>
-                    <TableCell className="text-right align-middle">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 rounded-lg hover:bg-muted"
-                        title="View Profile Details"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedCandidate(cand);
-                          setModalOpen(true);
-                        }}
-                      >
+                      </TableCell>
+                      <TableCell className="align-middle">
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Mail className="h-3.5 w-3.5" /> {cand.email}
+                        </div>
+                      </TableCell>
+                      <TableCell className="align-middle">
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Calendar className="h-3.5 w-3.5" />
+                          {new Date(cand.created_at).toLocaleDateString(undefined, {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </div>
+                      </TableCell>
+                      <TableCell className="align-middle font-bold text-sm">
+                        {getApplicationsCount(cand.id)}
+                      </TableCell>
+                      <TableCell className="text-right align-middle">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 rounded-lg hover:bg-muted"
+                          title="View Profile Details"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedCandidate(cand);
+                            setModalOpen(true);
+                          }}
+                        >
                         <Eye className="h-4 w-4" />
                       </Button>
                     </TableCell>
@@ -163,19 +163,10 @@ function AdminCandidates() {
             <>
               <div className="bg-gradient-to-r from-primary/10 to-primary/5 p-6 border-b border-border text-center">
                 <Avatar className="h-20 w-20 mx-auto border-4 border-background shadow-soft">
-                  <AvatarImage
-                    src={
-                      selectedCandidate.avatar_url ||
-                      `https://i.pravatar.cc/150?u=${selectedCandidate.name}`
-                    }
-                  />
-                  <AvatarFallback className="text-2xl">
-                    {selectedCandidate.name ? selectedCandidate.name[0] : "C"}
-                  </AvatarFallback>
+                  <AvatarImage src={selectedCandidate.avatar_url || `https://i.pravatar.cc/150?u=${selectedCandidate.name}`} />
+                  <AvatarFallback className="text-2xl">{selectedCandidate.name ? selectedCandidate.name[0] : "C"}</AvatarFallback>
                 </Avatar>
-                <DialogTitle className="text-xl font-bold mt-4">
-                  {selectedCandidate.name || "Unnamed Candidate"}
-                </DialogTitle>
+                <DialogTitle className="text-xl font-bold mt-4">{selectedCandidate.name || "Unnamed Candidate"}</DialogTitle>
                 <div className="text-sm text-muted-foreground flex items-center justify-center gap-1.5 mt-1">
                   <Mail className="h-3.5 w-3.5" /> {selectedCandidate.email}
                 </div>
@@ -185,11 +176,7 @@ function AdminCandidates() {
                   <div className="bg-muted/30 p-3 rounded-xl border border-border">
                     <div className="text-xs text-muted-foreground mb-1">Joined Date</div>
                     <div className="font-semibold text-sm">
-                      {new Date(selectedCandidate.created_at).toLocaleDateString(undefined, {
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
+                      {new Date(selectedCandidate.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
                     </div>
                   </div>
                   <div className="bg-muted/30 p-3 rounded-xl border border-border">
@@ -199,15 +186,9 @@ function AdminCandidates() {
                     </div>
                   </div>
                 </div>
-
+                
                 <div className="pt-4 border-t border-border flex justify-end">
-                  <Button
-                    variant="outline"
-                    className="rounded-xl"
-                    onClick={() => setModalOpen(false)}
-                  >
-                    Close
-                  </Button>
+                  <Button variant="outline" className="rounded-xl" onClick={() => setModalOpen(false)}>Close</Button>
                 </div>
               </div>
             </>

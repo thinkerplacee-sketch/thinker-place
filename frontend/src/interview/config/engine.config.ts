@@ -41,44 +41,44 @@ export interface EngineConfiguration {
 export const ENGINE_CONFIG: EngineConfiguration = {
   duplicate: {
     thresholdsByStage: {
-      Greeting: 0.85,
+      "Greeting": 0.85,
       "Resume Deep Dive": 0.65,
-      Technical: 0.8,
-      "Core Skills": 0.8,
+      "Technical": 0.80,
+      "Core Skills": 0.80,
       "Advanced Domain": 0.75,
-      "Problem Solving": 0.7,
-      Behavioral: 0.75,
-      Closing: 0.85,
+      "Problem Solving": 0.70,
+      "Behavioral": 0.75,
+      "Closing": 0.85
     },
     defaultThreshold: 0.75,
-    wordOverlapThreshold: 0.7,
+    wordOverlapThreshold: 0.70
   },
   stress: {
     pauseDurationMs: 7000,
     maxFillersAllowed: 5,
     shortAnswerWordLimit: 10,
-    lowConfidenceThreshold: 0.4,
-    triggerCounterLimit: 2,
+    lowConfidenceThreshold: 0.40,
+    triggerCounterLimit: 2
   },
   difficulty: {
     maxDifficultyForFresher: "Intermediate",
     upgradeScoreThreshold: 8.0,
     downgradeScoreThreshold: 4.0,
-    historyWindowSize: 3,
+    historyWindowSize: 3
   },
   followUp: {
-    maxConsecutiveFollowUps: 3,
+    maxConsecutiveFollowUps: 3
   },
   version: {
     promptVersion: "v4.0-enterprise",
     engineVersion: "v2.1",
     evaluationVersion: "v1.8",
-    rubricVersion: "v3.0",
+    rubricVersion: "v3.0"
   },
   defaultFlags: {
     stressDetection: true,
     voiceAwareness: true,
     adaptiveDifficulty: true,
-    duplicateDetection: true,
-  },
+    duplicateDetection: true
+  }
 };
